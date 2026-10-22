@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 215 20% 97%;
+    --foreground: 224 71% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71% 4%;
+    --primary: 160 84% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 16% 90%;
+    --secondary-foreground: 224 71% 4%;
+    --muted: 215 16% 90%;
+    --muted-foreground: 220 12% 38%;
+    --accent: 82 85% 36%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 215 16% 82%;
+    --input: 215 16% 82%;
+    --ring: 160 84% 28%;
+    --radius: 0.75rem;
+    --chart-1: 160 84% 32%;
+    --chart-2: 82 85% 42%;
+    --chart-3: 200 90% 50%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+    --card: 224 71% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 160 73% 45%;
+    --primary-foreground: 224 71% 4%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 82 80% 55%;
+    --accent-foreground: 224 71% 4%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 25%;
+    --input: 217 33% 17%;
+    --ring: 160 73% 45%;
+    --chart-1: 160 73% 45%;
+    --chart-2: 82 80% 55%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+  }
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+    position: relative;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: radial-gradient(circle at 1px 1px, hsl(var(--border) / 0.35) 1px, transparent 0);
+    background-size: 2rem 2rem;
+  }
+  .dark body {
+    background-image: radial-gradient(circle at 1px 1px, hsl(var(--border) / 0.5) 1px, transparent 0);
+    background-size: 2.5rem 2.5rem;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+    letter-spacing: -0.02em;
+    text-shadow: none;
+  }
+  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+    text-shadow: 0 0 8px hsl(var(--primary) / 0.25);
+  }
+}
+
+@keyframes gradient-shift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes text-sheen { 0%{background-position:-200% center} 100%{background-position:200% center} }
+@keyframes ticker-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+@keyframes pulse-ring { 0%{transform:scale(1);opacity:0.55} 100%{transform:scale(1.35);opacity:0} }
+@keyframes caret-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } canvas { display: none !important; } }
+
+/* View Transitions – tap link crossfade, touch-friendly, no hover needed */
+@supports (view-transition-name: auto) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: ease-out;
+  }
+}
+/* Larger tap targets on touch */
+@media (hover: none) {
+  a, button { min-height: 40px; }
+}
+
+@layer components {
+    .glow-border {
+        @apply border border-transparent;
+        box-shadow: 0 0 0 1px hsl(var(--primary) / 0.28), 0 1px 2px hsl(224 71% 4% / 0.06);
+        transition: box-shadow 0.3s ease-in-out, transform 0.3s ease;
+    }
+    .glow-border:hover {
+        box-shadow: 0 12px 32px hsl(160 84% 28% / 0.18), 0 0 0 1px hsl(var(--primary) / 0.35);
+    }
+    .dark .glow-border {
+        box-shadow: 0 0 0 1px hsl(var(--primary) / 0.18);
+    }
+    .dark .glow-border:hover {
+        box-shadow: 0 10px 30px hsl(var(--primary) / 0.22), 0 0 18px hsl(var(--primary) / 0.38);
+    }
+    .shimmer { position: relative; overflow: hidden; }
+    .shimmer::after { content:""; position:absolute; inset:0; background: linear-gradient(110deg, transparent 30%, hsl(var(--primary)/0.32) 50%, transparent 70%); transform: translateX(-100%); transition: transform 0.8s; }
+    .shimmer:hover::after { transform: translateX(100%); }
+    .dark .shimmer::after { background: linear-gradient(110deg, transparent 30%, hsl(var(--primary)/0.22) 50%, transparent 70%); }
+    /* Continuous light sweep across hero headline — visible over the dark hero overlay in both themes */
+    .text-sheen {
+        background: linear-gradient(110deg, #ffffff 30%, hsl(160 84% 72%) 45%, #ffffff 60%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        animation: text-sheen 3.2s linear infinite;
+    }
+    /* Pulsing CTA glow ring */
+    .pulse-ring::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 9999px;
+        border: 2px solid hsl(var(--primary));
+        animation: pulse-ring 2s ease-out infinite;
+        pointer-events: none;
+    }
+    /* Typewriter caret */
+    .type-caret::after {
+        content: "▍";
+        margin-inline-start: 2px;
+        color: hsl(var(--accent));
+        animation: caret-blink 1s step-end infinite;
+    }
+    /* Services ticker band under the hero */
+    .ticker-track {
+        animation: ticker-scroll 26s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    [dir="rtl"] .ticker-track { animation-direction: reverse; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .text-sheen, .ticker-track, .pulse-ring::before, .type-caret::after { animation: none !important; }
+}
+
+

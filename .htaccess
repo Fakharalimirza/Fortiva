@@ -1,0 +1,28 @@
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+PassengerAppRoot "/home/jadetude/fortivaservice"
+PassengerBaseURI "/"
+PassengerNodejs "/home/jadetude/nodevenv/fortivaservice/20/bin/node"
+PassengerAppType node
+PassengerStartupFile server.js
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END
+# NOTE: mirror the app root + nodevenv names in cPanel > Setup Node.js App.
+# Secrets below are placeholders — set real values in cPanel > Setup Node.js
+# App > Environment Variables (never commit real passwords to git).
+# DO NOT REMOVE OR MODIFY. CLOUDLINUX ENV VARS CONFIGURATION BEGIN
+<IfModule Litespeed>
+SetEnv NEXT_PUBLIC_SITE_URL https://fortivaservice.com
+SetEnv NODE_ENV production
+SetEnv SMTP_HOST smtp.hostinger.com
+SetEnv SMTP_PORT 465
+SetEnv SMTP_SECURE true
+SetEnv SMTP_USER website-form@fortivaservice.com
+SetEnv SMTP_PASS your-mailbox-password
+SetEnv EMAIL_FROM_ADDRESS Fortiva Website <website-form@fortivaservice.com>
+SetEnv ADMIN_EMAIL_BOOKING info@fortivaservice.com
+SetEnv ADMIN_EMAIL_CONTACT info@fortivaservice.com
+SetEnv ERPNEXT_URL your-erpnext-url
+SetEnv ERPNEXT_API_KEY your-integration-user-api-key
+SetEnv ERPNEXT_API_SECRET your-integration-user-api-secret
+SetEnv ERPNEXT_COMPANY Fortiva Documents Clearing Services EST.
+</IfModule>
+# DO NOT REMOVE OR MODIFY. CLOUDLINUX ENV VARS CONFIGURATION END
