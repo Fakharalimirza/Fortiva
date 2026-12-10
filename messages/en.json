@@ -16,7 +16,16 @@
       "leads": "Leads",
       "tracking": "Tracking",
       "billing": "Billing",
-      "settings": "Settings"
+      "settings": "Settings",
+      "users": "Users",
+      "profile": "My profile",
+      "roles": {
+        "super_admin": "Super Admin",
+        "admin": "Admin",
+        "accounts": "Accounts",
+        "customer_service": "Customer Service",
+        "viewer": "Viewer"
+      }
     },
     "common": {
       "all": "All",
@@ -106,7 +115,8 @@
         "alreadyMerged": "One of these customers was already merged.",
         "leadNotFound": "This lead no longer exists.",
         "alreadyConverted": "This lead has already been converted.",
-        "convertFailed": "The conversion failed. Please try again."
+        "convertFailed": "The conversion failed. Please try again.",
+        "forbidden": "You do not have permission to do that."
       },
       "statuses": {
         "active": "Active",
@@ -336,7 +346,8 @@
         "reasonRequired": "A reason of at least 2 characters is required.",
         "pendingActionExists": "A customer action is already pending. Complete or cancel it first.",
         "actionNotPending": "This action is no longer waiting for the customer.",
-        "validation": "Check the values and try again."
+        "validation": "Check the values and try again.",
+        "forbidden": "You do not have permission to do that."
       }
     },
     "leads": {
@@ -386,7 +397,8 @@
         "conflict": "This lead was updated by someone else. Reload and try again.",
         "locked": "A converted lead cannot change status.",
         "missing_email": "The customer needs a valid email first.",
-        "failed": "Something went wrong."
+        "failed": "Something went wrong.",
+        "forbidden": "You do not have permission to do that."
       },
       "detail": {
         "back": "Back to Leads",
@@ -438,7 +450,8 @@
       "duplicateTitle": "Possible duplicate customer",
       "duplicateDesc": "A customer with the same phone number or email already exists. Use the existing customer, or create a new one anyway.",
       "useExisting": "Use existing customer",
-      "createAnyway": "Create new customer anyway"
+      "createAnyway": "Create new customer anyway",
+      "mine": "Mine"
     },
     "tracking": {
       "title": "Tracking",
@@ -763,7 +776,8 @@
         "locked": "This document can no longer be changed.",
         "invalidTransition": "This action is not available in the current status.",
         "failed": "Something went wrong. Please try again.",
-        "emailFailed": "Done, but the email could not be sent. Check Settings > Email and try the test email."
+        "emailFailed": "Done, but the email could not be sent. Check Settings > Email and try the test email.",
+        "forbidden": "You do not have permission to do that."
       },
       "customerSection": {
         "title": "Billing",
@@ -840,7 +854,85 @@
         "recommendNo": "Would not recommend"
       }
     },
-    "system": "System"
+    "system": "System",
+    "administration": "Administration",
+    "users": {
+      "title": "Users",
+      "subtitle": "Team accounts and roles. Only super admins can manage users.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "roles": {
+        "super_admin": "Super Admin",
+        "admin": "Admin",
+        "accounts": "Accounts",
+        "customer_service": "Customer Service",
+        "viewer": "Viewer"
+      },
+      "status": "Status",
+      "statuses": {
+        "active": "Active",
+        "invited": "Invited",
+        "disabled": "Disabled"
+      },
+      "lastLogin": "Last login",
+      "actions": "Actions",
+      "you": "(you)",
+      "empty": "No users yet.",
+      "inviteTitle": "Invite a team member",
+      "invite": "Send invitation",
+      "invited": "Invitation sent.",
+      "saveRole": "Save",
+      "disable": "Disable",
+      "enable": "Enable",
+      "resetPassword": "Reset password",
+      "resetSent": "Reset email sent.",
+      "errors": {
+        "validation": "Please check the fields (password needs 10+ characters).",
+        "not_found": "User not found.",
+        "email_taken": "A user with this email already exists.",
+        "last_super_admin": "Cannot remove the last active super admin.",
+        "forbidden": "You do not have permission to do that.",
+        "failed": "Something went wrong."
+      },
+      "profile": {
+        "title": "My profile",
+        "subtitle": "Your account details and password.",
+        "changePassword": "Change password",
+        "currentPassword": "Current password",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "passwordHint": "At least 10 characters.",
+        "forcedHint": "You are signing in with a temporary/bootstrap password. Please set your own password to continue.",
+        "changedRedirect": "Password changed. Redirecting to sign in…"
+      }
+    },
+    "account": {
+      "activateTitle": "Activate your account",
+      "activateDesc": "Welcome, {name}. Set a password to activate your Fortiva admin account.",
+      "resetTitle": "Reset your password",
+      "resetDesc": "Hi {name}, set a new password below.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "passwordHint": "At least 10 characters.",
+      "submit": "Save password",
+      "doneTitle": "All set!",
+      "doneDesc": "Your password has been saved. You can now sign in.",
+      "goLogin": "Go to sign in",
+      "errors": {
+        "invalid_token": "This link is invalid.",
+        "expired": "This link has expired. Ask an administrator for a new one.",
+        "validation": "Password needs at least 10 characters.",
+        "mismatch": "Passwords do not match.",
+        "not_found": "This link is invalid.",
+        "already_submitted": "This link was already used."
+      }
+    },
+    "noAccess": {
+      "title": "Access denied",
+      "desc": "Your role does not include this section. If you need access, ask a super admin.",
+      "backDashboard": "Back to dashboard"
+    }
   },
   "Header": {
     "home": "Home",

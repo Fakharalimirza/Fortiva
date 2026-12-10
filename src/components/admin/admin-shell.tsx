@@ -13,7 +13,9 @@ import {
   ReceiptText,
   Search,
   Settings as SettingsIcon,
+  UserRound,
   Users,
+  UsersRound,
   X,
 } from 'lucide-react';
 import { useSiteSettings } from '@/components/site-settings-provider';
@@ -23,38 +25,50 @@ import { AdminAvatar } from './admin-avatar';
 import { AdminFooter } from './admin-footer';
 import { adminSignOut } from '@/app/[locale]/admin/login/actions';
 import { cn } from '@/lib/utils';
+import { hasPermission, type Permission, type UserRole } from '@/lib/internal/users';
 
-type NavKey = 'dashboard' | 'customers' | 'leads' | 'serviceRequests' | 'tracking' | 'billing' | 'settings';
-type SectionKey = 'overview' | 'crm' | 'finance' | 'operations' | 'system';
+type NavKey = 'dashboard' | 'customers' | 'leads' | 'serviceRequests' | 'tracking' | 'billing' | 'settings' | 'users' | 'profile';
+type SectionKey = 'overview' | 'crm' | 'finance' | 'operations' | 'system' | 'administration';
 
-type NavItem = { key: NavKey; segment: string; icon: LucideIcon };
+type NavItem = { key: NavKey; segment: string; icon: LucideIcon; permission: Permission | Permission[] };
 
 const NAV_SECTIONS: ReadonlyArray<{ key: SectionKey; items: ReadonlyArray<NavItem> }> = [
   {
     key: 'overview',
-    items: [{ key: 'dashboard', segment: '', icon: LayoutDashboard }],
+    items: [{ key: 'dashboard', segment: '', icon: LayoutDashboard, permission: 'dashboard.view' }],
   },
   {
     key: 'crm',
     items: [
-      { key: 'customers', segment: 'customers', icon: Users },
-      { key: 'leads', segment: 'leads', icon: Mail },
+      { key: 'customers', segment: 'customers', icon: Users, permission: 'customers.view' },
+      { key: 'leads', segment: 'leads', icon: Mail, permission: 'leads.view' },
     ],
   },
   {
     key: 'finance',
-    items: [{ key: 'billing', segment: 'billing', icon: ReceiptText }],
+    items: [{ key: 'billing', segment: 'billing', icon: ReceiptText, permission: 'billing.view' }],
   },
   {
     key: 'operations',
     items: [
-      { key: 'serviceRequests', segment: 'service-requests', icon: ClipboardList },
-      { key: 'tracking', segment: 'tracking', icon: Search },
+      { key: 'serviceRequests', segment: 'service-requests', icon: ClipboardList, permission: 'requests.view' },
+      { key: 'tracking', segment: 'tracking', icon: Search, permission: 'requests.view' },
     ],
   },
   {
     key: 'system',
-    items: [{ key: 'settings', segment: 'settings', icon: SettingsIcon }],
+    items: [
+      {
+        key: 'settings',
+        segment: 'settings',
+        icon: SettingsIcon,
+        permission: ['settings.general', 'settings.billing', 'settings.notifications', 'settings.mail'],
+      },
+    ],
+  },
+  {
+    key: 'administration',
+    items: [{ key: 'users', segment: 'users', icon: UsersRound, permission: 'users.manage' }],
   },
 ];
 
@@ -62,10 +76,10 @@ const NAV_SECTIONS: ReadonlyArray<{ key: SectionKey; items: ReadonlyArray<NavIte
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
 export function AdminShell({
-  sessionEmail,
+  user,
   children,
 }: {
-  sessionEmail: string;
+  user: { email: string; name: string; role: UserRole };
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -74,6 +88,14 @@ export function AdminShell({
   const t = useTranslations('Admin');
   const tNav = useTranslations('Admin.nav');
   const settings = useSiteSettings();
+  const visibleSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) =>
+      Array.isArray(item.permission)
+        ? item.permission.some((p) => hasPermission(user.role, p))
+        : hasPermission(user.role, item.permission),
+    ),
+  })).filter((section) => section.items.length > 0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -86,7 +108,8 @@ export function AdminShell({
   const activeItem = NAV_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.segment === activeSection,
   );
-  const activeKey: NavKey = activeItem?.key ?? 'dashboard';
+  const activeKey: NavKey =
+    activeSection === 'profile' ? 'profile' : (activeItem?.key ?? 'dashboard');
 
   // While the drawer is open: lock page scroll, close on Escape, focus its close button.
   useEffect(() => {
@@ -177,7 +200,7 @@ export function AdminShell({
         </div>
 
         <nav className="flex-1 overflow-y-auto p-3">
-          {NAV_SECTIONS.map((section) => (
+          {visibleSections.map((section) => (
             <div key={section.key} className="mb-5 last:mb-0">
               <p className="px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground">
                 {t(section.key)}
@@ -210,7 +233,15 @@ export function AdminShell({
           ))}
         </nav>
 
-        <div className="shrink-0 border-t p-3">
+        <div className="shrink-0 space-y-2 border-t p-3">
+          <Link
+            href={`${adminBase}/profile`}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <UserRound className="h-4 w-4 shrink-0" aria-hidden />
+            {tNav('profile')}
+          </Link>
           <form action={adminSignOut}>
             <Button type="submit" variant="outline" className="w-full justify-start gap-2">
               <LogOut className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
@@ -240,9 +271,9 @@ export function AdminShell({
           </h1>
           <div className="ms-auto flex items-center gap-3">
             <span className="hidden max-w-xs truncate text-sm text-muted-foreground lg:inline">
-              {sessionEmail}
+              {user.name} · {tNav(`roles.${user.role}`)}
             </span>
-            <AdminAvatar email={sessionEmail} />
+            <AdminAvatar email={user.email} />
           </div>
         </header>
 

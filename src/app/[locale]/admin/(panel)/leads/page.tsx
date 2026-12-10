@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { CheckCircle2, Clock, Star, UserCheck, Users } from 'lucide-react';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { getLeadStats, listLeads } from '@/lib/internal/service';
 import { getReviewStats } from '@/lib/internal/review-service';
 import { AdminLeadsTable, type AdminLeadRow } from '@/components/admin/admin-leads-table';
@@ -13,8 +13,9 @@ type AdminLeadsPageProps = {
 };
 
 export default async function AdminLeadsPage({ params }: AdminLeadsPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'leads.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.leads');
   const [leads, stats, reviewStats] = await Promise.all([
@@ -62,7 +63,7 @@ export default async function AdminLeadsPage({ params }: AdminLeadsPageProps) {
           </div>
         ))}
       </div>
-      <AdminLeadsTable leads={rows} />
+      <AdminLeadsTable leads={rows} currentUserEmail={session.email} />
     </div>
   );
 }

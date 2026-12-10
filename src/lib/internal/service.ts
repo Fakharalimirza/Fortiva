@@ -420,13 +420,20 @@ export async function listLeadAudit(leadId: string): Promise<InternalAuditEntry[
   return repository.listAudit(leadId);
 }
 
-/** Team members a lead can be assigned to: session admin + ADMIN_EMAILS env. */
-export function getTeamEmails(sessionEmail?: string): string[] {
+/** Team members a lead can be assigned to: active DB users + session admin + ADMIN_EMAILS env. */
+export async function getTeamEmails(sessionEmail?: string): Promise<string[]> {
   const fromEnv = (process.env.ADMIN_EMAILS || '')
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  const all = [sessionEmail?.toLowerCase(), process.env.ADMIN_EMAIL?.trim().toLowerCase(), ...fromEnv].filter(
+  let fromDb: string[] = [];
+  try {
+    const { listActiveUserEmails } = await import('./user-service');
+    fromDb = await listActiveUserEmails();
+  } catch {
+    /* users table may not exist yet during bootstrap */
+  }
+  const all = [sessionEmail?.toLowerCase(), process.env.ADMIN_EMAIL?.trim().toLowerCase(), ...fromEnv, ...fromDb].filter(
     (v): v is string => Boolean(v),
   );
   return [...new Set(all)];

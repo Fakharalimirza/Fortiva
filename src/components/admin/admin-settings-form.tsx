@@ -27,6 +27,16 @@ import {
 } from '@/app/[locale]/admin/(panel)/settings/actions';
 import type { CatalogCategoryView } from '@/lib/internal/catalog-repository';
 import { AdminServiceCatalogManager } from './admin-service-catalog-manager';
+import { hasPermission, type Permission, type UserRole } from '@/lib/internal/users';
+
+const SECTION_PERMISSION: Record<SettingsSection, Permission> = {
+  company: 'settings.general',
+  contact: 'settings.general',
+  social: 'settings.general',
+  billing: 'settings.billing',
+  notifications: 'settings.notifications',
+  mail: 'settings.mail',
+};
 
 const IDLE: SettingsActionState = { status: 'idle' };
 const IDLE_ASSET: AssetActionState = { status: 'idle' };
@@ -230,19 +240,24 @@ export function AdminSettingsForm({
   values,
   assets,
   catalog = [],
+  role,
+  canManageBranding = false,
 }: {
   values: SettingsValues;
   assets: Partial<Record<SiteAssetKind, SiteAssetView>>;
   catalog?: CatalogCategoryView[];
+  role: UserRole;
+  canManageBranding?: boolean;
 }) {
   const t = useTranslations('Admin.settings');
-  const [section, setSection] = useState<SettingsSection | 'branding'>('company');
+  const visibleSections = SETTINGS_SECTIONS.filter((s) => hasPermission(role, SECTION_PERMISSION[s]));
+  const [section, setSection] = useState<SettingsSection | 'branding'>(visibleSections[0] ?? 'company');
   // Remount section forms when the server values change (after save/refresh).
   const remountKey = JSON.stringify(values) + JSON.stringify(assets) + JSON.stringify(catalog);
 
   const tabs: Array<{ key: SettingsSection | 'branding'; label: string }> = [
-    ...SETTINGS_SECTIONS.map((key) => ({ key, label: t(`sections.${key}`) })),
-    { key: 'branding' as const, label: t('sections.branding') },
+    ...visibleSections.map((key) => ({ key, label: t(`sections.${key}`) })),
+    ...(canManageBranding ? [{ key: 'branding' as const, label: t('sections.branding') }] : []),
   ];
 
   return (

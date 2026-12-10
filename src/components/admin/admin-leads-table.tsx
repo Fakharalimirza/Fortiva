@@ -41,6 +41,7 @@ const HEAD = 'text-start';
 const COLUMN_COUNT = 9;
 const LEAD_STATUS_VALUES = ['new', 'in_progress', 'qualified', 'unqualified', 'converted'] as const;
 const UNASSIGNED = '__unassigned';
+const MINE = '__mine';
 
 const STATUS_STYLES: Record<string, string> = {
   new: 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300',
@@ -50,7 +51,7 @@ const STATUS_STYLES: Record<string, string> = {
   converted: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
 };
 
-export function AdminLeadsTable({ leads }: { leads: AdminLeadRow[] }) {
+export function AdminLeadsTable({ leads, currentUserEmail }: { leads: AdminLeadRow[]; currentUserEmail?: string }) {
   const t = useTranslations('Admin.leads');
   const tCommon = useTranslations('Admin.common');
   const locale = useLocale();
@@ -72,7 +73,10 @@ export function AdminLeadsTable({ leads }: { leads: AdminLeadRow[] }) {
     () => distinctValues(leads.map((lead) => lead.assignedTo)),
     [leads],
   );
-  const activeAssignee = assigneeFilter === UNASSIGNED || assigneeOptions.includes(assigneeFilter) ? assigneeFilter : ALL;
+  const activeAssignee =
+    assigneeFilter === UNASSIGNED || assigneeFilter === MINE || assigneeOptions.includes(assigneeFilter)
+      ? assigneeFilter
+      : ALL;
   const activeStatus = (LEAD_STATUS_VALUES as readonly string[]).includes(statusFilter) ? statusFilter : ALL;
 
   const filtered = useMemo(
@@ -82,7 +86,11 @@ export function AdminLeadsTable({ leads }: { leads: AdminLeadRow[] }) {
         const matchesStatus = activeStatus === ALL || lead.status === activeStatus;
         const matchesAssignee =
           activeAssignee === ALL ||
-          (activeAssignee === UNASSIGNED ? !lead.assignedTo : lead.assignedTo === activeAssignee);
+          (activeAssignee === UNASSIGNED
+            ? !lead.assignedTo
+            : activeAssignee === MINE
+              ? Boolean(currentUserEmail) && lead.assignedTo === currentUserEmail
+              : lead.assignedTo === activeAssignee);
         return (
           matchesSource &&
           matchesStatus &&
@@ -91,7 +99,7 @@ export function AdminLeadsTable({ leads }: { leads: AdminLeadRow[] }) {
           matchesQuery([lead.name, lead.email, lead.phone, lead.subject, lead.message, lead.assignedTo], query)
         );
       }),
-    [leads, activeSource, activeStatus, activeAssignee, query, fromDate, toDate],
+    [leads, activeSource, activeStatus, activeAssignee, currentUserEmail, query, fromDate, toDate],
   );
   const { rows, page: currentPage, pageCount } = paginate(filtered, page);
   const [converting, setConverting] = useState<AdminLeadRow | null>(null);
@@ -145,6 +153,7 @@ export function AdminLeadsTable({ leads }: { leads: AdminLeadRow[] }) {
           }}
           options={[
             { value: ALL, label: tCommon('all') },
+            ...(currentUserEmail ? [{ value: MINE, label: t('mine') }] : []),
             { value: UNASSIGNED, label: t('detail.unassigned') },
             ...assigneeOptions.map((value) => ({ value, label: value })),
           ]}

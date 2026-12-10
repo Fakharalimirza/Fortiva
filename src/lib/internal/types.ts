@@ -53,6 +53,15 @@ export const AUDIT_ACTIONS = [
   'lead_note_added',
   'review_requested',
   'review_submitted',
+  // Phase 14 — user management.
+  'user_created',
+  'user_invited',
+  'user_activated',
+  'user_disabled',
+  'user_enabled',
+  'user_role_changed',
+  'user_password_reset',
+  'user_password_changed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

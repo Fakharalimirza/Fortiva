@@ -1,41 +1,110 @@
-// Internal admin session handling (Phase 2).
-// Server-only helpers: read/write the admin session cookie and verify admin credentials.
+// Internal admin session handling (Phase 2; Phase 14 DB-backed users + RBAC).
+// Server-only helpers: read/write the admin session cookie, resolve the
+// signed-in user from the users table, and enforce permissions.
+// Middleware remains an edge gate (cookie presence + must-change redirect);
+// these guards are the authoritative checks for every page/action.
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { createHash, timingSafeEqual } from 'crypto';
+import { createSessionToken, verifySessionToken } from './auth-token';
+import { hasPermission, type Permission, type UserRole } from './users';
 import {
-  createSessionToken,
-  verifySessionToken,
-} from './auth-token';
+  authenticate,
+  ensureBootstrapSuperAdmin,
+  envAdminEmail,
+  getUserByEmail,
+  getUserById,
+} from './user-service';
+import type { InternalUser } from './users';
 
 const SESSION_COOKIE = 'fortiva_admin_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-const DEFAULT_ADMIN_EMAIL = 'admin@fortivaservice.com';
 const DEFAULT_SESSION_SECRET = 'fortiva-admin-dev-secret';
-
-function getAdminEmail(): string {
-  return (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
-}
 
 function getSessionSecret(): string {
   return process.env.ADMIN_SESSION_SECRET || DEFAULT_SESSION_SECRET;
 }
 
-export async function getAdminSession(): Promise<{ email: string } | null> {
+export type SessionUser = {
+  /** InternalUser id, or 'env-admin' for the pre-bootstrap fallback. */
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  mustChangePassword: boolean;
+};
+
+function toSessionUser(user: InternalUser): SessionUser {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    mustChangePassword: user.mustChangePassword,
+  };
+}
+
+export async function getAdminSession(): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
   const session = await verifySessionToken(token, getSessionSecret());
   if (!session) return null;
-  if (session.sub !== getAdminEmail()) return null;
 
-  return { email: session.sub };
+  try {
+    if (session.sv !== undefined) {
+      // Phase 14 token: resolve by user id, enforce status + session version.
+      const user = await getUserById(session.sub);
+      if (!user || user.status !== 'active') return null;
+      if (user.sessionVersion !== session.sv) return null;
+      return toSessionUser(user);
+    }
+
+    // Legacy token (sub = email, pre-Phase-14): resolve by email when the
+    // seeded user exists; otherwise fall back to the env super admin while
+    // the users table is still empty (bootstrap window).
+    const byEmail = await getUserByEmail(session.sub);
+    if (byEmail) {
+      if (byEmail.status !== 'active') return null;
+      return toSessionUser(byEmail);
+    }
+    const seeded = await ensureBootstrapSuperAdmin();
+    if (seeded && session.sub === seeded.email) return toSessionUser(seeded);
+    if (!seeded && session.sub === envAdminEmail()) {
+      return {
+        id: 'env-admin',
+        email: session.sub,
+        name: 'Super Admin',
+        role: 'super_admin',
+        mustChangePassword: false,
+      };
+    }
+    return null;
+  } catch (error) {
+    console.error('[auth] session resolution failed', error);
+    return null;
+  }
 }
 
-export async function setAdminSession(email: string): Promise<void> {
-  const token = await createSessionToken(email, getSessionSecret());
+/** Back-compat boolean check used by API routes. */
+export async function hasPermissionSession(permission: Permission): Promise<SessionUser | null> {
+  const user = await getAdminSession();
+  if (!user) return null;
+  return hasPermission(user.role, permission) ? user : null;
+}
+
+export async function setAdminSession(user: InternalUser): Promise<void> {
+  const token = await createSessionToken(
+    {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      sv: user.sessionVersion,
+      mcp: user.mustChangePassword,
+    },
+    getSessionSecret(),
+  );
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -54,26 +123,60 @@ export async function clearAdminSession(): Promise<void> {
 export async function verifyAdminCredentials(
   email: string,
   password: string,
-): Promise<{ ok: boolean; error?: string }> {
-  // Fail closed: without a configured password nobody can sign in.
-  const configuredPassword = process.env.ADMIN_PASSWORD;
-  if (!configuredPassword) return { ok: false, error: 'Invalid email or password.' };
-
-  const expectedHash = createHash('sha256').update(configuredPassword).digest('hex');
-  const actualHash = createHash('sha256').update(password).digest('hex');
-  const actual = Buffer.from(actualHash, 'hex');
-  const expected = Buffer.from(expectedHash, 'hex');
-  const passwordOk = actual.length === expected.length && timingSafeEqual(actual, expected);
-  const emailOk = email.trim().toLowerCase() === getAdminEmail();
-
-  if (emailOk && passwordOk) return { ok: true };
-  return { ok: false, error: 'Invalid email or password.' };
+): Promise<{ ok: boolean; user: InternalUser | null; error?: string }> {
+  const user = await authenticate(email, password);
+  if (!user) return { ok: false, user: null, error: 'Invalid email or password.' };
+  return { ok: true, user };
 }
 
-export async function requireAdmin(): Promise<{ email: string }> {
+export async function requireAdmin(): Promise<SessionUser> {
   const session = await getAdminSession();
   if (!session) {
     redirect('/en/admin/login');
   }
   return session;
+}
+
+/**
+ * Page guard: signed-in + permission + forced-password-change handling.
+ * Pages pass their locale for the no-access redirect.
+ */
+export async function requirePermission(permission: Permission, locale: string): Promise<SessionUser> {
+  const session = await requireAdmin();
+  if (session.mustChangePassword) {
+    redirect(`/${locale}/admin/profile?force=1`);
+  }
+  if (!hasPermission(session.role, permission)) {
+    redirect(`/${locale}/admin/no-access`);
+  }
+  return session;
+}
+
+/**
+ * Page-level assertion after requireAdmin(): forced password change first,
+ * then permission. Throws via redirect() — call after locale is known.
+ */
+export function assertPermission(user: SessionUser, permission: Permission, locale: string): void {
+  if (user.mustChangePassword) {
+    redirect(`/${locale}/admin/profile?force=1`);
+  }
+  if (!hasPermission(user.role, permission)) {
+    redirect(`/${locale}/admin/no-access`);
+  }
+}
+
+export function assertAnyPermission(user: SessionUser, permissions: Permission[], locale: string): void {
+  if (user.mustChangePassword) {
+    redirect(`/${locale}/admin/profile?force=1`);
+  }
+  if (!permissions.some((p) => hasPermission(user.role, p))) {
+    redirect(`/${locale}/admin/no-access`);
+  }
+}
+
+/** Action guard: returns the session user or null (actions map null to their error state). */
+export async function requirePermissionForAction(permission: Permission): Promise<SessionUser | null> {
+  const session = await getAdminSession();
+  if (!session || session.mustChangePassword) return null;
+  return hasPermission(session.role, permission) ? session : null;
 }

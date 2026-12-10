@@ -48,8 +48,26 @@ function resolvePublicRedirect(pathname: string): string | null {
   return null;
 }
 
+const PUBLIC_ADMIN_SEGMENTS = ['login', 'activate', 'reset-password'];
+
+function decodePayload(token: string): Record<string, unknown> | null {
+  try {
+    const [payload] = token.split('.');
+    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    return JSON.parse(atob(padded)) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // Expose the path to server guards (profile/no-access routing decisions).
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set('x-pathname', pathname);
+  const withPath = (res: NextResponse) => res;
+
   const admin = findAdminArea(pathname);
   if (!admin) {
     const redirectTo = resolvePublicRedirect(pathname);
@@ -58,10 +76,11 @@ export function middleware(req: NextRequest) {
       url.pathname = redirectTo;
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    return withPath(NextResponse.next({ request: { headers: requestHeaders } }));
   }
-  const isLogin = admin.rest[0] === 'login';
-  if (isLogin) return NextResponse.next();
+  if (PUBLIC_ADMIN_SEGMENTS.includes(admin.rest[0])) {
+    return withPath(NextResponse.next({ request: { headers: requestHeaders } }));
+  }
 
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   if (!token) {
@@ -75,10 +94,21 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Forced password change (bootstrap/reset): keep the user on Profile until
+  // they set a real password. Payload is UNVERIFIED here (edge UX gate only);
+  // getAdminSession() enforces signature + DB state authoritatively.
+  const payload = decodePayload(token);
+  if (payload?.mcp === 1 && admin.rest[0] !== 'profile' && admin.rest[0] !== 'api') {
+    const url = req.nextUrl.clone();
+    url.pathname = `/${admin.locale}/admin/profile`;
+    url.search = '?force=1';
+    return NextResponse.redirect(url);
+  }
+
   // Full HMAC verification is enforced server-side in getAdminSession().
   // The edge gate here only keeps unauthenticated traffic out early; requests
   // that pass it are still validated authoritatively when the session is read.
-  return NextResponse.next();
+  return withPath(NextResponse.next({ request: { headers: requestHeaders } }));
 }
 
 export const config = {

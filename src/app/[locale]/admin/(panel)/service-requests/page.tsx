@@ -1,5 +1,5 @@
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import {
   listServiceRequestCommentCounts,
   listServiceRequests,
@@ -17,8 +17,9 @@ type AdminServiceRequestsPageProps = {
 export default async function AdminServiceRequestsPage({
   params,
 }: AdminServiceRequestsPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'requests.view', locale);
   // Seed next-intl's per-request locale cache before the first translation read.
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.serviceRequests');

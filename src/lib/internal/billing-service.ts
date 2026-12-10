@@ -52,6 +52,7 @@ export type BillingReason =
   | 'validation'
   | 'invalid_transition'
   | 'locked'
+  | 'forbidden'
   | 'missing_email'
   | 'missing_seller_trn'
   | 'missing_address'

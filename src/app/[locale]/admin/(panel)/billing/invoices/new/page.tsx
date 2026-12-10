@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { listCustomers, listServiceRequests } from '@/lib/internal/service';
 import { getSettingsValues } from '@/lib/internal/settings-service';
 import { numberSetting } from '@/lib/settings';
@@ -15,8 +15,9 @@ type PageProps = {
 };
 
 export default async function NewInvoicePage({ params, searchParams }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'billing.invoices', locale);
   const { customerId, requestId } = await searchParams;
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');

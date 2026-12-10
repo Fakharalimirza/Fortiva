@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { AlertTriangle, Clock, FileText, ReceiptText } from 'lucide-react';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { listInvoices, listQuotations } from '@/lib/internal/billing-service';
 import { todayDubai } from '@/lib/internal/billing/rules';
 import { getBillingRepository } from '@/lib/internal/billing-repository';
@@ -18,8 +18,9 @@ type BillingOverviewPageProps = {
 };
 
 export default async function BillingOverviewPage({ params }: BillingOverviewPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'billing.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');
 

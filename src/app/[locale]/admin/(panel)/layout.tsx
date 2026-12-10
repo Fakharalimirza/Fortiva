@@ -7,5 +7,11 @@ export default async function AdminPanelLayout({
   children: React.ReactNode;
 }) {
   const session = await requireAdmin();
-  return <AdminShell sessionEmail={session.email}>{children}</AdminShell>;
+  return (
+    <AdminShell
+      user={{ email: session.email, name: session.name, role: session.role }}
+    >
+      {children}
+    </AdminShell>
+  );
 }

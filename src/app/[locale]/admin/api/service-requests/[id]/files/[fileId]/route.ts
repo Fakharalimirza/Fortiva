@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/internal/auth';
+import { hasPermission } from '@/lib/internal/users';
 import { openServiceRequestFile } from '@/lib/internal/service';
 
 // Protected download of a customer-uploaded service-request file (Phase 9).
@@ -31,6 +32,9 @@ export async function GET(
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!hasPermission(session.role, 'requests.view')) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const { id, fileId } = await context.params;

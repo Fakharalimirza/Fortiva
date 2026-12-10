@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { getInvoiceForPrint } from '@/lib/internal/billing-service';
 import { getSettingsValues, getSiteAssetViews } from '@/lib/internal/settings-service';
 import { BillingDocument } from '@/components/admin/billing-document';
@@ -9,8 +9,9 @@ import { AdminPrintButton } from '@/components/admin/admin-print-button';
 type PageProps = { params: Promise<{ locale: string; id: string }> };
 
 export default async function AdminPrintInvoicePage({ params }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale, id } = await params;
+  assertPermission(session, 'billing.view', locale);
   const [invoice, values, assets] = await Promise.all([
     getInvoiceForPrint(id),
     getSettingsValues(),

@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/lib/internal/auth';
+import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
 import { isValidNormalizedPhone, normalizePhone } from '@/lib/normalize';
 import { documentLimits } from '@/lib/internal/documents';
 import {
@@ -84,7 +84,8 @@ export async function createCustomerAction(
   _prev: CustomerActionState,
   formData: FormData,
 ): Promise<CustomerActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.edit');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = createCustomerSchema.safeParse({
     name: String(formData.get('name') ?? ''),
@@ -168,7 +169,8 @@ export async function updateCustomerAction(
   _prev: CustomerActionState,
   formData: FormData,
 ): Promise<CustomerActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.edit');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = updateCustomerSchema.safeParse({
     id: String(formData.get('id') ?? ''),
@@ -232,7 +234,8 @@ export async function setCustomerStatusAction(
   _prev: CustomerActionState,
   formData: FormData,
 ): Promise<CustomerActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.edit');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = setCustomerStatusSchema.safeParse({
     id: String(formData.get('id') ?? ''),
@@ -290,7 +293,8 @@ export async function mergeCustomersAction(
   _prev: CustomerActionState,
   formData: FormData,
 ): Promise<CustomerActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.edit');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = mergeCustomersSchema.safeParse({
     sourceId: String(formData.get('sourceId') ?? ''),
@@ -356,7 +360,8 @@ export async function convertLeadAction(
   _prev: CustomerActionState,
   formData: FormData,
 ): Promise<CustomerActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('leads.convert');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = convertLeadSchema.safeParse({
     leadId: String(formData.get('leadId') ?? ''),
@@ -458,7 +463,8 @@ export async function uploadCustomerDocumentsAction(
   _prev: DocumentActionState,
   formData: FormData,
 ): Promise<DocumentActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.documents');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = uploadCustomerDocumentsSchema.safeParse({
     id: String(formData.get('id') ?? ''),
@@ -524,7 +530,8 @@ export async function deleteCustomerDocumentAction(
   _prev: DocumentActionState,
   formData: FormData,
 ): Promise<DocumentActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.documents');
+  if (!session) return { status: 'error', messageKey: 'error.forbidden' };
 
   const parsed = deleteCustomerDocumentSchema.safeParse({
     id: String(formData.get('id') ?? ''),

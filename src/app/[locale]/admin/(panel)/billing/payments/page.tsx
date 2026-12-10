@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { getBillingRepository } from '@/lib/internal/billing-repository';
 import { getInvoice } from '@/lib/internal/billing-service';
 import { AdminPaymentsTable, type AdminPaymentRow } from '@/components/admin/admin-payments-table';
@@ -9,8 +9,9 @@ import { AdminPaymentsTable, type AdminPaymentRow } from '@/components/admin/adm
 type PageProps = { params: Promise<{ locale: string }> };
 
 export default async function BillingPaymentsPage({ params }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'billing.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');
 

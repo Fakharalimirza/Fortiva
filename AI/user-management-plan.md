@@ -1,6 +1,6 @@
 # Plan — User Management & Role-Based Access (Phase 14)
 
-**Status:** PLANNED — no code written, no migration applied. Do not build until the owner confirms §11.
+**Status:** BUILT (2026-12-11; owner confirmed §3/§11 decisions; restore point committed first — see git history).
 **Date:** 2026-12-11
 **Scope:** replace the single shared env admin account with database-backed users and roles (Super Admin, Admin, Accounts, Customer Service, …), per-module permissions enforced in middleware + every server action, lead assignment to real team members, and a users admin module.
 **Related:** `AI/billing-lifecycle-plan.md`, `AI/plan.md` (Phases 12–13 CRM leads/assignments), `src/lib/internal/auth.ts`, `src/lib/internal/auth-token.ts`.
@@ -33,12 +33,14 @@ Explicitly **not** a rewrite of auth mechanics: the existing session cookie + HM
 
 ---
 
-## 3. Decisions to confirm (recommended defaults)
+## 3. Decisions (owner-confirmed 2026-12-11)
 
-| # | Decision | Recommended default | Why |
+| # | Decision | Confirmed | Why |
 |---|---|---|---|
-| 1 | Roles in v1 | **Fixed roles with a code-defined permission map**: `super_admin`, `admin`, `accounts`, `customer_service`, `viewer` (read-only) | Custom role builder is a v2 concern; fixed roles ship faster and predictably. ★ |
-| 2 | Super Admin powers | Everything, **including** user management and email settings; only role that can manage users | One break-glass role remains. |
+| 1 | Roles in v1 | **Fixed roles**: `super_admin`, `admin`, `accounts`, `customer_service`, `viewer` (read-only) | Custom role builder is a v2 concern. |
+| 2 | Super Admin powers | Everything, **including** user management and email settings (`settings.mail` is super-admin only — owner-confirmed); only role that can manage users | One break-glass role remains. |
+| 2b | Accounts & customers | **Accounts CAN edit customers** (incl. documents) — owner-confirmed | Invoicing workflows need customer/billing-profile edits. |
+| 2c | Customer Service & quotes | **Customer Service CAN create quotations** (full `billing.quotations`) — owner-confirmed | Front-line staff raise quotes; issue/payments stay restricted. |
 | 3 | Password storage | **scrypt** (Node `crypto`, per-user salt, ≥10-char policy) — no new dependency | `bcrypt` would add a native/JS dependency; scrypt is built-in and adequate. |
 | 4 | Sessions | Keep signed-cookie model; add `session_version` per user so password reset/disable revokes old sessions instantly | No session table needed in v1. |
 | 5 | Account lifecycle | Invite by email → activation link (48h) sets password → active. **Disable, never delete** (history/audit integrity) | Deleted users would orphan audit actors and lead assignments. |
@@ -60,14 +62,14 @@ Permissions (fine-grained, enforced server-side):
 |---|:-:|:-:|:-:|:-:|:-:|
 | `dashboard.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `customers.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `customers.edit` (create/edit/status/merge) | ✓ | ✓ | – | ✓ | – |
-| `customers.documents` (upload/download) | ✓ | ✓ | – | ✓ | – |
+| `customers.edit` (create/edit/status/merge) | ✓ | ✓ | ✓ | ✓ | – |
+| `customers.documents` (upload/download) | ✓ | ✓ | ✓ | ✓ | – |
 | `leads.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `leads.edit` (status/assignee/priority/notes/ask) | ✓ | ✓ | – | ✓ | – |
 | `leads.convert` | ✓ | ✓ | – | ✓ | – |
 | `requests.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `requests.edit` (status/stage/notes/comments/files) | ✓ | ✓ | – | ✓ | – |
-| `billing.quotations` (create/send/accept/decline/convert) | ✓ | ✓ | ✓ | view only | view only |
+| `billing.quotations` (create/send/accept/decline/convert) | ✓ | ✓ | ✓ | ✓ | view only |
 | `billing.invoices` (create/issue/send/void) | ✓ | ✓ | ✓ | – | – |
 | `billing.payments` (record/void) | ✓ | ✓ | ✓ | – | – |
 | `billing.credit_notes` | ✓ | ✓ | ✓ | – | – |
@@ -204,15 +206,9 @@ Total ≈ **8.5 dev days** excluding owner review.
 
 ---
 
-## 11. Open questions for the owner (confirm before build)
+## 11. Open questions — RESOLVED 2026-12-11
 
-1. **Role list:** keep the five proposed roles? Any others (e.g. separate “Sales” vs “Support”)?
-2. **Matrix tweaks:** can Accounts edit customer billing profiles? Can Customer Service create quotations (not just view)? Can Admin edit SMTP settings, or super-admin only?
-3. **Bootstrap:** OK to seed super admin from current env credentials and then retire the env password?
-4. **Break-glass:** keep an env-based recovery path (risk if env leaks) or accept DB-level recovery only (cPanel phpMyAdmin)? ★
-5. **Password reset:** self-service “forgot password” on the login page, or super-admin-resets-only (simpler, recommended for an internal tool)?
-6. **Team size:** expected number of users at launch (affects whether per-user lead stats/reporting is worth a dashboard card in v1)?
-7. **Viewer role needed at all**, or drop it and use Customer Service read subsets?
+Confirmed by owner: ✅ Accounts **can** edit customers · ✅ Customer Service **can** create quotations · ✅ SMTP settings **super-admin only**. Remaining defaults from §3 stand (fixed roles, scrypt, invite flows, disable-never-delete). Building self-service password reset via emailed token; break-glass = env-seed bootstrap (env login only while the users table is empty).
 
 ---
 

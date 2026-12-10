@@ -1,5 +1,5 @@
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { listCustomers } from '@/lib/internal/service';
 import {
   AdminCustomersTable,
@@ -12,8 +12,9 @@ type AdminCustomersPageProps = {
 };
 
 export default async function AdminCustomersPage({ params }: AdminCustomersPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'customers.view', locale);
   // Seed next-intl's per-request locale cache before the first translation read
   // (this page races the root layout otherwise -> "middleware didn't run" + notFound).
   unstable_setRequestLocale(locale);

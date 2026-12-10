@@ -43,17 +43,36 @@ function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 export interface SessionTokenPayload {
+  /** v2: user id. Legacy (pre-Phase-14) tokens: the admin email. */
   sub: string;
   exp: number;
+  /** v2 fields (absent on legacy tokens). */
+  email?: string;
+  role?: string;
+  /** Session version — bumped on password change/disable to revoke sessions. */
+  sv?: number;
+  /** must_change_password flag, mirrored for the edge middleware redirect. */
+  mcp?: number;
 }
 
 export async function createSessionToken(
-  email: string,
+  subject: string | { sub: string; email: string; role: string; sv: number; mcp?: boolean },
   secret: string,
   ttlMs = 8 * 60 * 60 * 1000,
 ): Promise<string> {
   const exp = Date.now() + ttlMs;
-  const payload = bytesToBase64Url(encoder.encode(JSON.stringify({ sub: email, exp })));
+  const body =
+    typeof subject === 'string'
+      ? { sub: subject, exp }
+      : {
+          sub: subject.sub,
+          email: subject.email,
+          role: subject.role,
+          sv: subject.sv,
+          mcp: subject.mcp ? 1 : 0,
+          exp,
+        };
+  const payload = bytesToBase64Url(encoder.encode(JSON.stringify(body)));
   const signature = await sign(secret, payload);
   return `${payload}.${signature}`;
 }
@@ -76,7 +95,14 @@ export async function verifySessionToken(
   try {
     const parsed = JSON.parse(new TextDecoder().decode(base64UrlToBytes(payload))) as SessionTokenPayload;
     if (typeof parsed.exp !== 'number' || parsed.exp < Date.now()) return null;
-    return { sub: String(parsed.sub), exp: parsed.exp };
+    return {
+      sub: String(parsed.sub),
+      exp: parsed.exp,
+      email: parsed.email ? String(parsed.email) : undefined,
+      role: parsed.role ? String(parsed.role) : undefined,
+      sv: typeof parsed.sv === 'number' ? parsed.sv : undefined,
+      mcp: typeof parsed.mcp === 'number' ? parsed.mcp : undefined,
+    };
   } catch {
     return null;
   }

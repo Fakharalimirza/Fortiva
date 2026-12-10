@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/internal/auth';
+import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
 import {
   convertQuotationToInvoice,
   createInvoice,
@@ -77,7 +77,8 @@ export async function createQuotationAction(
   _prev: BillingActionState,
   formData: FormData,
 ): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const lines = parseLines(formData);
   if (!lines) return { status: 'error', reason: 'validation' };
   const result = await createQuotation({
@@ -99,7 +100,8 @@ export async function updateQuotationAction(
   _prev: BillingActionState,
   formData: FormData,
 ): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const lines = parseLines(formData);
   if (!lines) return { status: 'error', reason: 'validation' };
   const result = await updateQuotation({
@@ -118,7 +120,8 @@ export async function updateQuotationAction(
 }
 
 export async function sendQuotationAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await sendQuotation({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -131,7 +134,8 @@ export async function sendQuotationAction(_prev: BillingActionState, formData: F
 }
 
 export async function markQuotationAcceptedAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await markQuotationResponse({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -146,7 +150,8 @@ export async function markQuotationAcceptedAction(_prev: BillingActionState, for
 }
 
 export async function markQuotationDeclinedAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await markQuotationResponse({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -161,7 +166,8 @@ export async function markQuotationDeclinedAction(_prev: BillingActionState, for
 }
 
 export async function voidQuotationAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await voidQuotation({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -174,7 +180,8 @@ export async function voidQuotationAction(_prev: BillingActionState, formData: F
 }
 
 export async function duplicateQuotationAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await duplicateQuotation({ id: str(formData, 'id'), actor: session.email });
   if (!result.ok) return { status: 'error', reason: result.reason };
   revalidateBilling();
@@ -182,7 +189,8 @@ export async function duplicateQuotationAction(_prev: BillingActionState, formDa
 }
 
 export async function convertQuotationAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await convertQuotationToInvoice({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -194,7 +202,8 @@ export async function convertQuotationAction(_prev: BillingActionState, formData
 }
 
 export async function createInvoiceAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.invoices');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const lines = parseLines(formData);
   if (!lines) return { status: 'error', reason: 'validation' };
   const result = await createInvoice({
@@ -214,7 +223,8 @@ export async function createInvoiceAction(_prev: BillingActionState, formData: F
 }
 
 export async function updateInvoiceAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.invoices');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const lines = parseLines(formData);
   if (!lines) return { status: 'error', reason: 'validation' };
   const result = await updateInvoice({
@@ -235,7 +245,8 @@ export async function updateInvoiceAction(_prev: BillingActionState, formData: F
 }
 
 export async function issueInvoiceAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.invoices');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await issueInvoice({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -248,7 +259,8 @@ export async function issueInvoiceAction(_prev: BillingActionState, formData: Fo
 }
 
 export async function sendInvoiceAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.invoices');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await sendInvoice({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -261,7 +273,8 @@ export async function sendInvoiceAction(_prev: BillingActionState, formData: For
 }
 
 export async function voidInvoiceAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.invoices');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await voidInvoice({
     id: str(formData, 'id'),
     version: intField(formData, 'version'),
@@ -278,7 +291,8 @@ const paymentSchema = z.object({
 });
 
 export async function recordPaymentAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.payments');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const parsedMethod = paymentSchema.safeParse({ method: str(formData, 'method') });
   if (!parsedMethod.success) return { status: 'error', reason: 'validation' };
   const amountFils = dirhamsToFils(str(formData, 'amount'));
@@ -298,7 +312,8 @@ export async function recordPaymentAction(_prev: BillingActionState, formData: F
 }
 
 export async function voidPaymentAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.payments');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await voidPayment({
     paymentId: str(formData, 'paymentId'),
     reason: str(formData, 'reason'),
@@ -310,7 +325,8 @@ export async function voidPaymentAction(_prev: BillingActionState, formData: For
 }
 
 export async function issueCreditNoteAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.credit_notes');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const netFils = dirhamsToFils(str(formData, 'netAmount'));
   const vatRateBp = intField(formData, 'vatRateBp');
   if (netFils === null) return { status: 'error', reason: 'validation' };
@@ -328,7 +344,8 @@ export async function issueCreditNoteAction(_prev: BillingActionState, formData:
 }
 
 export async function voidCreditNoteAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('billing.credit_notes');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await voidCreditNote({
     id: str(formData, 'id'),
     reason: str(formData, 'reason'),
@@ -340,8 +357,9 @@ export async function voidCreditNoteAction(_prev: BillingActionState, formData: 
 }
 
 export async function sendReminderAction(_prev: BillingActionState, formData: FormData): Promise<BillingActionState> {
-  const session = await requireAdmin();
   const kind = str(formData, 'kind') === 'invoice' ? 'invoice' : 'quotation';
+  const session = await requirePermissionForAction(kind === 'invoice' ? 'billing.invoices' : 'billing.quotations');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await sendBillingReminder({
     kind,
     id: str(formData, 'id'),
@@ -357,7 +375,8 @@ export async function saveCustomerBillingProfileAction(
   _prev: BillingActionState,
   formData: FormData,
 ): Promise<BillingActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('customers.edit');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const localeRaw = str(formData, 'preferredLocale');
   const result = await updateCustomerBillingProfile({
     customerId: str(formData, 'customerId'),

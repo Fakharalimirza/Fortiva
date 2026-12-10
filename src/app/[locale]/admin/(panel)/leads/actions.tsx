@@ -1,14 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/lib/internal/auth';
+import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
 import { addLeadNote, askCustomerFromLead, updateLeadRecord } from '@/lib/internal/service';
 import { requestReview } from '@/lib/internal/review-service';
 
 export type LeadActionState =
   | { status: 'idle' }
   | { status: 'success' }
-  | { status: 'error'; reason: 'validation' | 'not_found' | 'conflict' | 'locked' | 'missing_email' | 'failed' };
+  | { status: 'error'; reason: 'validation' | 'not_found' | 'conflict' | 'locked' | 'missing_email' | 'forbidden' | 'failed' };
 
 function revalidateLeads() {
   revalidatePath('/en/admin/leads', 'layout');
@@ -21,7 +21,8 @@ export async function updateLeadAction(
   _prev: LeadActionState,
   formData: FormData,
 ): Promise<LeadActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('leads.edit');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const version = Number(str(formData, 'version'));
   const result = await updateLeadRecord({
     id: str(formData, 'id'),
@@ -41,7 +42,8 @@ export async function addLeadNoteAction(
   _prev: LeadActionState,
   formData: FormData,
 ): Promise<LeadActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('leads.edit');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await addLeadNote({
     leadId: str(formData, 'leadId'),
     body: str(formData, 'body'),
@@ -56,7 +58,8 @@ export async function askCustomerAction(
   _prev: LeadActionState,
   formData: FormData,
 ): Promise<LeadActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('leads.edit');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await askCustomerFromLead({
     leadId: str(formData, 'leadId'),
     question: str(formData, 'question'),
@@ -70,13 +73,14 @@ export async function askCustomerAction(
 export type ReviewRequestActionState =
   | { status: 'idle' }
   | { status: 'success'; emailed: boolean }
-  | { status: 'error'; reason: 'not_found' | 'missing_email' | 'failed' };
+  | { status: 'error'; reason: 'not_found' | 'missing_email' | 'forbidden' | 'failed' };
 
 export async function requestReviewAction(
   _prev: ReviewRequestActionState,
   formData: FormData,
 ): Promise<ReviewRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('reviews.ask');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await requestReview({
     customerId: str(formData, 'customerId') || undefined,
     requestId: str(formData, 'requestId') || undefined,

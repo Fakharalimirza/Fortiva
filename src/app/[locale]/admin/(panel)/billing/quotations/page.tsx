@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { listQuotations } from '@/lib/internal/billing-service';
 import { AdminBillingTable, type BillingListRow } from '@/components/admin/admin-billing-table';
 import { formatAdminDate } from '@/components/admin/admin-utils';
@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button';
 type PageProps = { params: Promise<{ locale: string }> };
 
 export default async function AdminBillingQuotationsPage({ params }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'billing.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');
   const quotes = await listQuotations();

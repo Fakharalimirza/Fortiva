@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { ClipboardList, Mail, Search, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { listCustomers, listLeads, listServiceRequests } from '@/lib/internal/service';
 import { Button } from '@/components/ui/button';
 
@@ -11,8 +11,9 @@ type AdminDashboardPageProps = {
 };
 
 export default async function AdminDashboardPage({ params }: AdminDashboardPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale } = await params;
+  assertPermission(session, 'dashboard.view', locale);
   // Seed next-intl's per-request locale cache before the first translation read.
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.dashboard');

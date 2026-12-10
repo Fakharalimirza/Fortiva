@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import {
   getCustomer,
   getLead,
@@ -23,6 +23,7 @@ type PageProps = { params: Promise<{ locale: string; id: string }> };
 export default async function AdminLeadDetailPage({ params }: PageProps) {
   const session = await requireAdmin();
   const { locale, id } = await params;
+  assertPermission(session, 'leads.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.leads');
 
@@ -143,7 +144,7 @@ export default async function AdminLeadDetailPage({ params }: PageProps) {
           createdAtLabel: formatAdminDate(lead.createdAt, locale),
           convertedAtLabel: lead.convertedAt ? formatAdminDate(lead.convertedAt, locale) : undefined,
         }}
-        teamEmails={getTeamEmails(session.email)}
+        teamEmails={await getTeamEmails(session.email)}
         notes={notes.map((note) => ({
           ...note,
           createdAtLabel: formatAdminDate(note.createdAt, locale),

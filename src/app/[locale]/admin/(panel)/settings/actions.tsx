@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { requireAdmin } from '@/lib/internal/auth';
+import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
+import type { Permission } from '@/lib/internal/users';
 import {
   saveSiteAsset,
   updateSettingsSection,
@@ -18,7 +19,7 @@ import {
 export type SettingsActionState =
   | { status: 'idle' }
   | { status: 'success'; section: string }
-  | { status: 'error'; reason: 'validation' | 'failed' | 'no_file' | 'too_large' | 'type_not_allowed' };
+  | { status: 'error'; reason: 'validation' | 'failed' | 'forbidden' | 'no_file' | 'too_large' | 'type_not_allowed' };
 
 const sectionSchema = z.object({
   section: z.enum(SETTINGS_SECTIONS),
@@ -36,11 +37,23 @@ export async function saveSettingsSectionAction(
   _prev: SettingsActionState,
   formData: FormData,
 ): Promise<SettingsActionState> {
-  const session = await requireAdmin();
   const sectionRaw = String(formData.get('section') ?? '');
   const parsedSection = sectionSchema.safeParse({ section: sectionRaw });
   if (!parsedSection.success) return { status: 'error', reason: 'validation' };
   const section = parsedSection.data.section as SettingsSection;
+
+  // Per-section permission (Phase 14): mail settings are super-admin only
+  // (settings.mail exists solely in the super_admin role set).
+  const permissionBySection: Record<SettingsSection, Permission> = {
+    company: 'settings.general',
+    contact: 'settings.general',
+    social: 'settings.general',
+    billing: 'settings.billing',
+    notifications: 'settings.notifications',
+    mail: 'settings.mail',
+  };
+  const session = await requirePermissionForAction(permissionBySection[section]);
+  if (!session) return { status: 'error', reason: 'forbidden' };
 
   const values: Record<string, string> = {};
   for (const [key, value] of formData.entries()) {
@@ -59,13 +72,14 @@ export async function saveSettingsSectionAction(
 export type AssetActionState =
   | { status: 'idle' }
   | { status: 'success'; kind: string }
-  | { status: 'error'; reason: 'no_file' | 'too_large' | 'type_not_allowed' | 'failed' | 'validation' };
+  | { status: 'error'; reason: 'no_file' | 'too_large' | 'type_not_allowed' | 'failed' | 'validation' | 'forbidden' };
 
 export async function uploadSiteAssetAction(
   _prev: AssetActionState,
   formData: FormData,
 ): Promise<AssetActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('settings.general');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const kindRaw = String(formData.get('kind') ?? '') as SiteAssetKind;
   if (!SITE_ASSET_KINDS.includes(kindRaw)) return { status: 'error', reason: 'validation' };
 
@@ -101,7 +115,7 @@ import { dirhamsToFils } from '@/lib/internal/billing/rules';
 export type CatalogActionState =
   | { status: 'idle' }
   | { status: 'success' }
-  | { status: 'error'; reason: 'validation' | 'not_found' };
+  | { status: 'error'; reason: 'validation' | 'not_found' | 'forbidden' };
 
 function revalidateCatalog() {
   revalidatePath('/en/admin/settings', 'page');
@@ -116,7 +130,8 @@ export async function saveCategoryAction(
   _prev: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('settings.billing');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await saveCategory({
     id: cStr(formData, 'id') || undefined,
     nameEn: cStr(formData, 'nameEn'),
@@ -132,7 +147,8 @@ export async function deleteCategoryAction(
   _prev: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('settings.billing');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await deleteCategory({ id: cStr(formData, 'id'), actor: session.email });
   if (!result.ok) return { status: 'error', reason: result.reason };
   revalidateCatalog();
@@ -143,7 +159,8 @@ export async function saveCatalogItemAction(
   _prev: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('settings.billing');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const priceFils = dirhamsToFils(cStr(formData, 'price'));
   const vatRateBp = Number(cStr(formData, 'vatRateBp'));
   if (priceFils === null) return { status: 'error', reason: 'validation' };
@@ -165,7 +182,8 @@ export async function deleteCatalogItemAction(
   _prev: CatalogActionState,
   formData: FormData,
 ): Promise<CatalogActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('settings.billing');
+  if (!session) return { status: 'error', reason: 'forbidden' };
   const result = await deleteCatalogItem({ id: cStr(formData, 'id'), actor: session.email });
   if (!result.ok) return { status: 'error', reason: result.reason };
   revalidateCatalog();
@@ -185,7 +203,8 @@ export async function sendTestEmailAction(
   _prev: TestEmailActionState,
   formData: FormData,
 ): Promise<TestEmailActionState> {
-  await requireAdmin();
+  const session = await requirePermissionForAction('settings.mail');
+  if (!session) return { status: 'error', message: 'Forbidden: SMTP settings are super-admin only.' };
   const to = cStr(formData, 'to');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
     return { status: 'error', message: 'Enter a valid email address.' };

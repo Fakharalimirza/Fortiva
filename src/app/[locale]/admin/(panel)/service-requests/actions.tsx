@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/lib/internal/auth';
+import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
 import {
   addServiceRequestComment,
   completeServiceRequestAction,
@@ -50,6 +50,8 @@ function mutationError(reason: string): ServiceRequestActionState {
       return { status: 'error', messageKey: 'error.invalidStage' };
     case 'locked':
       return { status: 'error', messageKey: 'error.locked' };
+    case 'forbidden':
+      return { status: 'error', messageKey: 'error.forbidden' };
     case 'reason_required':
       return { status: 'error', messageKey: 'error.reasonRequired' };
     default:
@@ -75,7 +77,8 @@ export async function setServiceRequestStatusAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = setStatusSchema.safeParse({
     id: String(formData.get('id') ?? ''),
     version: String(formData.get('version') ?? ''),
@@ -118,7 +121,8 @@ export async function setServiceRequestStageAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = setStageSchema.safeParse({
     id: String(formData.get('id') ?? ''),
     version: String(formData.get('version') ?? ''),
@@ -159,7 +163,8 @@ export async function saveServiceRequestNoteAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = noteSchema.safeParse({
     id: String(formData.get('id') ?? ''),
     version: String(formData.get('version') ?? ''),
@@ -196,7 +201,8 @@ export async function addServiceRequestCommentAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = addCommentSchema.safeParse({
     requestId: String(formData.get('requestId') ?? ''),
     body: String(formData.get('body') ?? ''),
@@ -245,7 +251,8 @@ export async function completeServiceRequestActionAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = actionCommentSchema.safeParse({
     requestId: String(formData.get('requestId') ?? ''),
     commentId: String(formData.get('commentId') ?? ''),
@@ -284,7 +291,8 @@ export async function deleteServiceRequestCommentAction(
   _prev: ServiceRequestActionState,
   formData: FormData,
 ): Promise<ServiceRequestActionState> {
-  const session = await requireAdmin();
+  const session = await requirePermissionForAction('requests.edit');
+  if (!session) return mutationError('forbidden');
   const parsed = deleteCommentSchema.safeParse({
     requestId: String(formData.get('requestId') ?? ''),
     commentId: String(formData.get('commentId') ?? ''),

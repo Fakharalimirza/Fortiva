@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { getInvoice } from '@/lib/internal/billing-service';
 import { getBillingRepository } from '@/lib/internal/billing-repository';
 import { getQuotationForPrint } from '@/lib/internal/billing-service';
@@ -37,8 +37,9 @@ import {
 type PageProps = { params: Promise<{ locale: string; id: string }> };
 
 export default async function InvoiceDetailPage({ params }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale, id } = await params;
+  assertPermission(session, 'billing.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');
 

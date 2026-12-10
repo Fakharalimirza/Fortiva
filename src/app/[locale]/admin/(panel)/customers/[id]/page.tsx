@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import {
   getCustomer,
   listCustomerAudit,
@@ -37,8 +37,9 @@ const HEAD = 'text-start';
 export default async function AdminCustomerDetailPage({
   params,
 }: AdminCustomerDetailPageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale, id } = await params;
+  assertPermission(session, 'customers.view', locale);
   // Seed next-intl's per-request locale cache before the first translation read.
   unstable_setRequestLocale(locale);
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/internal/auth';
+import { hasPermission } from '@/lib/internal/users';
 import { openCustomerDocument } from '@/lib/internal/service';
 
 // Protected document download (Phase 8.5). Serves only a NON-deleted document
@@ -32,6 +33,9 @@ export async function GET(
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!hasPermission(session.role, 'customers.documents')) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   const { id, documentId } = await context.params;

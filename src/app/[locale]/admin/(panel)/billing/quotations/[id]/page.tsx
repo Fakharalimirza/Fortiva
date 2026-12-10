@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { requireAdmin } from '@/lib/internal/auth';
+import { assertPermission, requireAdmin } from '@/lib/internal/auth';
 import { getQuotation } from '@/lib/internal/billing-service';
 import { getServiceRequest } from '@/lib/internal/service';
 import { getSettingsValues } from '@/lib/internal/settings-service';
@@ -31,8 +31,9 @@ function formatQuantity(milli: number): string {
 type PageProps = { params: Promise<{ locale: string; id: string }> };
 
 export default async function QuotationDetailPage({ params }: PageProps) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const { locale, id } = await params;
+  assertPermission(session, 'billing.view', locale);
   unstable_setRequestLocale(locale);
   const t = await getTranslations('Admin.billing');
 
