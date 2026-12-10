@@ -9,7 +9,7 @@ import HeroParticles from "@/components/hero-particles";
 import MagneticButton from "@/components/magnetic-button";
 import { RotatingWord, Typewriter, HeroStats, TickerInner, type HeroChip } from "@/components/hero-motion";
 import { services } from "@/lib/data";
-import { SITE } from "@/lib/site";
+import { useSiteSettings } from "@/components/site-settings-provider";
 
 /**
  * Dedicated hero for phones + tablets (< lg).
@@ -19,6 +19,7 @@ import { SITE } from "@/lib/site";
  */
 export default function MobileHero() {
   const locale = useLocale();
+  const settings = useSiteSettings();
   const tHome = useTranslations("Home");
   const tServices = useTranslations("Services");
   const heroWords = tHome.raw("heroWords") as unknown as string[];
@@ -95,7 +96,7 @@ export default function MobileHero() {
             </Button>
           </MagneticButton>
           <Button asChild className="w-full rounded-full bg-green-500 text-base text-white hover:bg-green-600">
-            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+            <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
               <MessageCircle className="h-5 w-5" />
               {locale === "ar" ? "واتساب" : "WhatsApp"}
             </a>

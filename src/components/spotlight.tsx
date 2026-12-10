@@ -1,10 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { isAdminPath } from "@/lib/admin-routes";
 export default function Spotlight() {
+  const pathname = usePathname();
+  // The cursor spotlight is a public-site effect and is not shown in the admin area.
+  const admin = isAdminPath(pathname);
   const [pos, setPos] = useState({ x: -999, y: -999 });
   const [visible, setVisible] = useState(false);
   const [isDark, setIsDark] = useState(false);
   useEffect(() => {
+    if (admin) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const onMove = (e: MouseEvent) => {
       setPos({ x: e.clientX, y: e.clientY });
@@ -26,7 +32,7 @@ export default function Spotlight() {
       window.removeEventListener("touchstart", onTouch);
       clearTimeout(tapTimer);
     };
-  }, []);
+  }, [admin]);
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains("dark"));
     const obs = new MutationObserver(() =>
@@ -35,6 +41,8 @@ export default function Spotlight() {
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => obs.disconnect();
   }, []);
+  if (admin) return null;
+
   return (
     <div
       className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-300"

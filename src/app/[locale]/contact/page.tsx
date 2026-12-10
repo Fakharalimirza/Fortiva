@@ -17,22 +17,22 @@ import { Phone, Mail, MapPin, Clock, Loader2, ChevronRight, CheckCircle2, Naviga
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { submitContactForm } from './actions';
-import { SITE } from '@/lib/site';
-
-const WHATSAPP = SITE.whatsapp;
-const MAPS_URL = SITE.mapsUrl;
+import { useSiteSettings } from '@/components/site-settings-provider';
 
 export default function ContactPage() {
   const t = useTranslations('ContactPage');
   const tHeader = useTranslations('Header');
   const locale = useLocale();
+  const settings = useSiteSettings();
+  const WHATSAPP = settings.whatsapp;
+  const MAPS_URL = settings.mapsUrl;
   const isRtl = locale === 'ar';
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [sent, setSent] = React.useState(false);
 
   const methods = [
-    { icon: Phone, label: t('quickCall'), value: SITE.phoneDisplay, href: SITE.phoneHref, ltr: true },
+    { icon: Phone, label: t('quickCall'), value: settings.phone, href: settings.phoneHref, ltr: true },
     {
       icon: ({ className }: { className?: string }) => (
         <svg aria-hidden="true" viewBox="0 0 448 512" className={className} fill="currentColor">
@@ -45,16 +45,16 @@ export default function ContactPage() {
       ltr: false,
       external: true,
     },
-    { icon: Mail, label: t('quickEmail'), value: SITE.email, href: `mailto:${SITE.email}`, ltr: true },
+    { icon: Mail, label: t('quickEmail'), value: settings.email, href: `mailto:${settings.email}`, ltr: true },
   ];
-
-  const subjectPresets = [t('subjects.quote'), t('subjects.support'), t('subjects.emergency')];
 
   const formSchema = z.object({
     name: z.string().min(2, { message: t('formValidation.nameRequired') }),
     email: z.string().email({ message: t('formValidation.emailInvalid') }),
+    phone: z.string().max(30, { message: t('formValidation.phoneInvalid') }).optional().or(z.literal('')),
     subject: z.string().min(3, { message: t('formValidation.subjectRequired') }),
     message: z.string().min(10, { message: t('formValidation.messageRequired') }),
+    consent: z.boolean().refine((v) => v === true, { message: t('formValidation.consentRequired') }),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -62,12 +62,12 @@ export default function ContactPage() {
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
       subject: '',
       message: '',
+      consent: false,
     },
   });
-
-  const activeSubject = form.watch('subject');
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -109,10 +109,14 @@ export default function ContactPage() {
 
       <div className="container py-10 md:py-16 relative">
         {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary transition-colors">{tHeader('home')}</Link>
-          <ChevronRight className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`} />
-          <span className="text-foreground font-medium">{tHeader('contact')}</span>
+        <nav
+          aria-label="Breadcrumb"
+          style={{ flexWrap: 'nowrap', whiteSpace: 'nowrap' }}
+          className="mb-6 flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-hidden text-sm text-muted-foreground"
+        >
+          <Link href="/" className="shrink-0 hover:text-primary transition-colors">{tHeader('home')}</Link>
+          <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
+          <span className="min-w-0 truncate text-foreground font-medium">{tHeader('contact')}</span>
         </nav>
 
         {/* Centered hero */}
@@ -182,28 +186,6 @@ export default function ContactPage() {
               ) : (
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 flex flex-col flex-grow">
-                    <div>
-                      <p className="text-[13px] font-semibold mb-1.5">{t('subjectsTitle')}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {subjectPresets.map((preset) => {
-                          const active = activeSubject === preset;
-                          return (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => form.setValue('subject', preset, { shouldValidate: true })}
-                              className={`rounded-full px-3 py-1.5 text-[13px] font-semibold border transition-all min-h-[36px] active:scale-95 ${
-                                active
-                                  ? 'bg-primary text-primary-foreground border-primary shadow'
-                                  : 'bg-background border-border hover:border-primary/50'
-                              }`}
-                            >
-                              {preset}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
                     <FormField
                       control={form.control}
                       name="name"
@@ -216,18 +198,32 @@ export default function ContactPage() {
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormControl>
-                            <Input type="email" placeholder={t('emailPlaceholder')} className="min-h-[44px]" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input type="email" placeholder={t('emailPlaceholder')} className="min-h-[44px]" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input type="tel" dir="ltr" placeholder={t('phonePlaceholder')} className="min-h-[44px]" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                     <FormField
                       control={form.control}
                       name="subject"
@@ -252,6 +248,33 @@ export default function ContactPage() {
                         </FormItem>
                       )}
                     />
+                    <FormField
+                      control={form.control}
+                      name="consent"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-start gap-3 space-y-0">
+                          <FormControl>
+                            <input
+                              id="contact-consent"
+                              type="checkbox"
+                              checked={field.value}
+                              onChange={(e) => field.onChange(e.target.checked)}
+                              onBlur={field.onBlur}
+                              name={field.name}
+                              ref={field.ref}
+                              className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+                              aria-describedby={form.formState.errors.consent ? 'contact-consent-error' : undefined}
+                            />
+                          </FormControl>
+                          <div className="space-y-1">
+                            <label htmlFor="contact-consent" className="text-sm leading-snug text-muted-foreground">
+                              {t('consent')}
+                            </label>
+                            <FormMessage id="contact-consent-error" />
+                          </div>
+                        </FormItem>
+                      )}
+                    />
                     <Button type="submit" size="lg" disabled={isSubmitting} className="mt-auto rounded-full min-h-[52px]">
                       {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       {isSubmitting ? t('sendingButton') : t('sendButton')}
@@ -270,7 +293,7 @@ export default function ContactPage() {
                   <MapPin className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-bold text-[15px] leading-snug">{SITE.address}</p>
+                  <p className="font-bold text-[15px] leading-snug">{settings.address}</p>
                   <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-emerald-800 dark:text-primary hover:underline">
                     {t('getDirections')}
                   </a>
@@ -284,15 +307,15 @@ export default function ContactPage() {
                 <span className="font-bold">{t('officeHours')}</span>
               </div>
               <ul className="text-[15px] space-y-2 text-muted-foreground">
-                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.mon_fri')}</strong> <span>{t('workHoursTime.mon_fri')}</span></li>
-                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.sat')}</strong> <span>{t('workHoursTime.sat')}</span></li>
-                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.sun')}</strong> <span>{t('workHoursTime.sun')}</span></li>
+                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.mon_fri')}</strong> <span>{settings.hours.monFri}</span></li>
+                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.sat')}</strong> <span>{settings.hours.sat}</span></li>
+                <li className="flex justify-between gap-2"><strong className="text-foreground">{t('workHours.sun')}</strong> <span>{settings.hours.sun}</span></li>
               </ul>
             </div>
 
             <div className="rounded-3xl overflow-hidden shadow-md border border-border">
               <iframe
-                src={SITE.mapsEmbed}
+                src={settings.mapsEmbed}
                 width="100%"
                 height="260"
                 style={{ border: 0 }}

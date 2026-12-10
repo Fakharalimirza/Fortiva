@@ -1,12 +1,13 @@
-
 'use client';
 
 import Link from 'next/link';
 import { Phone, Mail, MapPin } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import SiteWordmark from '@/components/site-wordmark';
-import { SITE } from '@/lib/site';
+import { useSiteSettings } from '@/components/site-settings-provider';
+import { isAdminPath } from '@/lib/admin-routes';
 
 const quickLinks = [
   { href: '/', labelKey: 'home' },
@@ -19,8 +20,14 @@ const quickLinks = [
 ] as const;
 
 export default function Footer() {
+  const pathname = usePathname();
   const t = useTranslations('Footer');
   const tHeader = useTranslations('Header');
+  const settings = useSiteSettings();
+
+  if (isAdminPath(pathname)) {
+    return null;
+  }
 
 
   const getTranslation = (key: string) => {
@@ -31,7 +38,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-card border-t text-muted-foreground text-sm relative overflow-hidden">
+    <footer className="bg-card border-t text-muted-foreground text-sm relative overflow-hidden print:hidden">
       <motion.div
         className="absolute top-0 left-0 right-0 h-6 -mt-6 overflow-hidden pointer-events-none"
         aria-hidden
@@ -77,24 +84,24 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 mt-1 shrink-0" />
                 <a
-                  href={SITE.mapsUrl}
+                  href={settings.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-primary transition-colors"
                 >
-                  {SITE.address}
+                  {settings.address}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="h-5 w-5 shrink-0" />
-                <a href={`mailto:${SITE.email}`} className="hover:text-primary transition-colors">
-                  <span dir="ltr">{SITE.email}</span>
+                <a href={`mailto:${settings.email}`} className="hover:text-primary transition-colors">
+                  <span dir="ltr">{settings.email}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-5 w-5 shrink-0" />
-                <a href={SITE.phoneHref} className="hover:text-primary transition-colors">
-                  <span className="tracking-wider" dir="ltr">{SITE.phoneDisplay}</span>
+                <a href={settings.phoneHref} className="hover:text-primary transition-colors">
+                  <span className="tracking-wider" dir="ltr">{settings.phone}</span>
                 </a>
               </li>
             </ul>
@@ -105,16 +112,30 @@ export default function Footer() {
             <h3 className="text-lg font-semibold text-foreground">{t('officeHours')}</h3>
             <ul className="space-y-2">
               <li>
-                <strong>{t('hours.mon_fri')}</strong> {t('times.mon_fri')}
+                <strong>{t('hours.mon_fri')}</strong> {settings.hours.monFri}
               </li>
               <li>
-                <strong>{t('hours.sat')}</strong> {t('times.sat')}
+                <strong>{t('hours.sat')}</strong> {settings.hours.sat}
               </li>
               <li>
-                <strong>{t('hours.sun')}</strong> {t('times.sun')}
+                <strong>{t('hours.sun')}</strong> {settings.hours.sun}
               </li>
             </ul>
-            
+            {settings.socials.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {settings.socials.map((social) => (
+                  <a
+                    key={social.key}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-border px-3 py-1 text-xs font-semibold transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {social.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

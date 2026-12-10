@@ -39,3 +39,6 @@ next-env.d.ts
 
 # cPanel deploy artifacts
 /tmp/
+
+# uploaded customer documents (INTERNAL_UPLOAD_DIR) — never commit
+/.data/

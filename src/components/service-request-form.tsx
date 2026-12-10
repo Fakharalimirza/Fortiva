@@ -25,11 +25,12 @@ import { submitServiceRequest } from '@/app/[locale]/booking/request-actions';
 const requestSchema = z.object({
   name: z.string().min(2),
   phone: z.string().min(9),
-  email: z.string().email().optional().or(z.literal('')),
+  email: z.string().email(),
   service: z.string().min(1),
   subService: z.string().optional().default(''),
   contactMethod: z.enum(['call', 'whatsapp', 'email']),
   message: z.string().min(10),
+  consent: z.boolean().refine((v) => v === true),
 });
 
 type RequestFormValues = z.infer<typeof requestSchema>;
@@ -61,6 +62,7 @@ export default function ServiceRequestForm() {
       subService: defaultSub,
       contactMethod: 'whatsapp',
       message: '',
+      consent: false,
     },
   });
 
@@ -323,6 +325,32 @@ export default function ServiceRequestForm() {
                     <Textarea placeholder={t('detailsPlaceholder')} className="min-h-[140px]" {...field} />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="consent"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start gap-3 space-y-0">
+                  <FormControl>
+                    <input
+                      id="booking-consent"
+                      type="checkbox"
+                      checked={field.value}
+                      onChange={(e) => field.onChange(e.target.checked)}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      ref={field.ref}
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+                    />
+                  </FormControl>
+                  <div className="space-y-1">
+                    <label htmlFor="booking-consent" className="text-sm leading-snug text-muted-foreground">
+                      {t('consent')}
+                    </label>
+                    <FormMessage />
+                  </div>
                 </FormItem>
               )}
             />

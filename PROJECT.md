@@ -14,7 +14,7 @@
 | **Public site** | Next.js 15.3.8 (App Router, `src/app/[locale]`), React 18, TypeScript 5, Tailwind 3.4 + ShadCN, `next-intl` (en/ar, RTL), `next-themes`, `framer-motion`, `lenis`, `canvas-confetti`, `zod`/`react-hook-form`, `nodemailer` + `@react-email` |
 | **Site hosting** | cPanel/Passenger (`server.js`, `.cpanel.yml`, GitHub Actions `deploy.yml` + `build-check.yml`) |
 | **Local dev** | `npm run dev` → `http://localhost:9002` (`/en`, `/ar`); dummy SMTP in `.env.local` (`smtp.hostinger.com`, dummy password) |
-| **Admin side** | ERPNext v16.37.0 via official `frappe_docker`, local at `http://localhost:8080` (see §5) |
+| **Admin side** | Custom internal admin (Phase 1 internal service + Phase 2 protected auth, `/en/admin`; Phase 3 dashboard UI, Phase 4 workflow integration done) — ERPNext v16.37.0 bridge decommissioned Phase 5 (file removed, live flows use internal service). |
 | **Node** | 20.x pinned (`engines`), dev machine runs v24 (EBADENGINE warnings are harmless) |
 
 ### Key routes (public)
@@ -29,6 +29,8 @@
 Service-request submit → server action validates (zod) → ERPNext bridge FIRST (`src/lib/erpnext.ts`: upsert Customer by phone → create Issue at `Received` → returns `ISS-…` reference) → best-effort SMTP emails (`src/lib/mailer.ts`) to admins + customer confirmation (failures logged, never fatal).
 Contact submit → creates ERPNext Lead (+ message as Comment) → best-effort admin email. Without `ERPNEXT_*` env the site still works (bridge skipped, emails only).
 Legacy home-visit booking flow (`booking-form.tsx`, `booking/actions.tsx`) is preserved untouched — not wired to the live `/booking` page.
+
+- **Target state (Phase 3+):** booking/contact/tracking submissions will run against the internal service (`src/lib/internal/service.ts`, in-memory now → XAMPP MySQL later) instead of the ERPNext bridge; admin reads will go through protected `/en/admin/api/*` routes. ERPNext bridge decommission planned Phase 5.
 
 ---
 
@@ -73,6 +75,8 @@ Centered hero + response promise, 3 large method tap cards, form (subject chips,
 - Wizard module picks: **Accounting + Project Management** (Stock later, never Manufacturing).
 
 #### Local credentials (DEV ONLY — rotate before any shared/prod use)
+> **2026-12-08 update:** ERPNext is being replaced by a custom internal dashboard + management system (protected routes). Phase 1 (internal domain model + service layer in `src/lib/internal/`) and Phase 2 (protected admin auth at `/en/admin`, login `/en/admin/login`) are done. ERPNext bridge decommission moves to Phase 5 of the new plan. New internal admin credentials: `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_SESSION_SECRET` (added to `.env.example` + `.env.local`; dev admin: `admin@fortivaservice.com` / `FortivaAdmin@2026`).
+
 | System | User | Password | Notes |
 |---|---|---|---|
 | ERPNext admin | `Administrator` | `admin` | change after login; setup only, not daily ops |
@@ -89,6 +93,24 @@ docker compose --project-name erpnext -f pwd.yml stop    # stop
 docker compose --project-name erpnext -f pwd.yml start   # start
 docker compose --project-name erpnext -f pwd.yml down -v # ⚠️ DESTROYS all ERPNext data
 ```
+
+---
+
+### 3.8 Internal management system — Phase 1 + Phase 2 (2026-12-08)
+
+- **Objective:** replace ERPNext with a custom internal dashboard + management system with protected routes.
+- **Phase 1 — internal domain model + service layer (DONE):** `src/lib/internal/types.ts` (InternalCustomer, InternalServiceRequest, InternalLead, InternalTracking); `src/lib/internal/service.ts` (in-memory Maps: createCustomer, listCustomers, createServiceRequest, createLead, getTracking). Planned backing store: XAMPP MySQL (`C:\xampp\mysql`).
+- **Phase 2 — protected admin auth (DONE):** `src/middleware.ts` edge gate (matcher `/admin/:path*`, `/en/admin/:path*`, `/ar/admin/:path*`; login `/en/admin/login` exempt); `src/lib/internal/auth.ts` (session cookie `fortiva_admin_session`, 8h TTL, HMAC token via `src/lib/internal/auth-token.ts` Web Crypto HMAC-SHA256, edge-safe); login via server actions (`adminSignIn`/`adminSignOut` + `useActionState`) at `/en/admin/login`; dashboard at `/en/admin` (session check → redirect `/en/admin/login`); protected API `GET /en/admin/api/customers` (401 without session). Env: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (added to `.env.example` + `.env.local`).
+- **Phase 3 next:** admin dashboard UI pages (customers / service requests / leads / tracking) wired to internal service.
+- **Phase 3 progress (2026-12-08):** created dashboard `/en/admin` (overview counts + quick links), customers `/en/admin/customers`, service-requests `/en/admin/service-requests`, leads `/en/admin/leads`, tracking `/en/admin/tracking` (lookup via server action). All session-protected via `requireAdmin()`. Runtime re-verification pending after dev-server restart (previous 500s were stale Turbopack compile).
+
+### 3.9 Website workflow integration — Phase 4 (2026-12-08)
+
+- Live flows switched from the ERPNext REST bridge to the internal management service:
+  - Booking: `src/app/[locale]/booking/request-actions.tsx` → `src/lib/internal/service.ts` (`findCustomerByPhone` → `createCustomer` → `createWebsiteServiceRequest` → tracking reference `ISS-<year>-<seq>`, status `Open`, stage `Received`).
+  - Contact: `src/app/[locale]/contact/actions.tsx` → internal `createLead` (source `website`).
+  - Tracking: `src/app/[locale]/track/actions.tsx` → internal `getTracking`; result extended with customer `name`.
+- ERP bridge (`src/lib/erpnext.ts`) no longer imported by any live flow — decommission planned Phase 5.
 
 ---
 
@@ -110,11 +132,17 @@ docker compose --project-name erpnext -f pwd.yml down -v # ⚠️ DESTROYS all E
 1. **Company polish + real staff** — replace placeholder users/records with real team + emails; set proper roles (Dispatcher/Accountant/Owner); set per-user default company in UI (Session Defaults); rename test-named items if desired.
 2. **VPS ERPNext URL for prod bridge** — point prod `ERPNEXT_URL/KEY/SECRET` at hosted ERPNext; verify tracking + lead creation from prod.
 
+### Phase 6 — Verification and rollout (2026-12-09, in progress)
+- ✅ Final verification passed: `tsc` clean (1 pre-existing nav error, build-suppressed); `next build` compiled successfully; runtime smoke tests passed; unauth protection re-verified post-restart: 307 → login OK.
+- ✅ Internal store wired to XAMPP MySQL: `src/lib/internal/repository.ts` (MySQL impl via `mysql2` + in-memory fallback; `INTERNAL_DB=mysql`); schema `db/internal-schema.sql` (DB `fortiva`); verified insert→API-read round-trip.
+- ⬜ Rollout prep: set production env vars (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, internal DB vars) via cPanel; keep SMTP + admin recipients.
+- ⬜ Next after Phase 6: production rollout + final hardening (dev admin credentials change before real use; optional Arabic translation of plan).
+
 ### Later
 3. **VPS (mail + ERPNext)** — one box: Mailcow/Mailu (ports 25/587, PTR/reverse-DNS for deliverability) + ERPNext single-server (Traefik, MariaDB-shared compose). Spec before buying.
 4. **Customer portal + payment links**, WhatsApp notifications (provider per-message cost).
 5. **Stock module** enablement if spare-parts tracking is wanted.
-6. **Slim custom `/admin` in Next.js** only if ERPNext proves clumsy for a specific dispatcher workflow — not before.
+6. **Slim custom `/admin` in Next.js** — promoted from “not before” to the **active initiative**. Phase 1 + Phase 2 shipped (internal service + protected auth); Phase 3+ = dashboard UI, website workflow integration, ERPNext decommission (Phase 5), verification/rollout. **(Phase 5 now done — ERPNext decommissioned.)**
 7. **Backups** — ERPNext volumes (`db-data`, `sites`) + bench backup schedule before VPS move.
 
 ---

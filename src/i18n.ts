@@ -1,13 +1,23 @@
-import {getRequestConfig} from 'next-intl/server';
- 
-export default getRequestConfig(async ({locale}) => {
-  // Validate that the incoming `locale` parameter is valid
-  if (!['en', 'ar'].includes(locale)) {
-    // Potentially handle invalid locales, e.g., by redirecting or showing a 404 page
+import {getRequestConfig, type RequestConfig} from 'next-intl/server';
+import {notFound} from 'next/navigation';
+import enMessages from '../messages/en.json';
+import arMessages from '../messages/ar.json';
+
+export default getRequestConfig(async ({requestLocale}) => {
+  // `requestLocale` resolves from the `unstable_setRequestLocale` cache first
+  // (called in the root layout and every server page that reads translations),
+  // then falls back to the middleware header. Without either there is no locale
+  // for this request -> 404, matching next-intl's documented behaviour.
+  const locale = await requestLocale;
+  if (!locale || !['en', 'ar'].includes(locale)) {
+    notFound();
   }
- 
-  return {
+
+  const messages = (locale === 'ar' ? arMessages : enMessages) as unknown as RequestConfig['messages'];
+  const config: RequestConfig = {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default
+    messages,
   };
+
+  return config;
 });

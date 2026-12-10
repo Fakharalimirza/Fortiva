@@ -5,8 +5,8 @@ import { z } from 'zod';
 import { render } from '@react-email/render';
 import AdminServiceRequestEmail from '@/emails/admin-service-request';
 import CustomerRequestConfirmationEmail from '@/emails/customer-request-confirmation';
-import { getTransporter, getFromAddress, getAdminRecipients } from '@/lib/mailer';
-import { isErpConfigured, findCustomerByPhone, createCustomer, createWebsiteIssue } from '@/lib/erpnext';
+import { resolveTransporter, resolveFromAddress, resolveAdminRecipients } from '@/lib/mailer';
+import { createLead } from '@/lib/internal/service';
 import * as React from 'react';
 
 // Fortiva service-request flow (documents clearing). The legacy home-visit
@@ -14,13 +14,14 @@ import * as React from 'react';
 const serviceRequestSchema = z.object({
   name: z.string().min(2),
   phone: z.string().min(9),
-  email: z.string().email().optional().or(z.literal('')),
+  email: z.string().email(),
   service: z.string().min(1),
   serviceLabel: z.string().min(1),
   subService: z.string().optional().default(''),
   subServiceLabel: z.string().optional().default(''),
   contactMethod: z.enum(['call', 'whatsapp', 'email']),
   message: z.string().min(10),
+  consent: z.boolean().refine((v) => v === true),
 });
 
 export type ServiceRequestData = z.infer<typeof serviceRequestSchema>;
@@ -36,66 +37,58 @@ export async function submitServiceRequest(
     return { success: false, error: 'Invalid data provided.' };
   }
 
-  const fromAddress = getFromAddress();
-  const adminRecipients = getAdminRecipients('BOOKING');
-  if (adminRecipients.length === 0) {
-    throw new Error('ADMIN_EMAIL_BOOKING environment variable is not set.');
-  }
-
   const requestData = validatedData.data;
 
-  // Website → ERPNext bridge FIRST: Customer upsert + Issue (tracking reference).
-  // The ERP record is the source of truth — email is best-effort (mailbox may
-  // not exist yet) and must never fail the submission.
-  let reference: string | null = null;
-  if (isErpConfigured()) {
-    try {
-      const existing = await findCustomerByPhone(requestData.phone);
-      const customer =
-        existing ??
-        (await createCustomer(requestData.name, requestData.phone, requestData.email || undefined));
-      if (customer) {
-        const lines = [
-          `Service: ${requestData.serviceLabel}`,
-          requestData.subServiceLabel ? `Sub-service: ${requestData.subServiceLabel}` : null,
-          `Preferred contact: ${requestData.contactMethod}`,
-          '',
-          requestData.message,
-        ].filter((l) => l !== null);
-        const issue = await createWebsiteIssue({
-          subject: `${requestData.serviceLabel} — ${requestData.name}`,
-          customer: customer.name,
-          description: lines.join('\n'),
-        });
-        reference = issue?.name ?? null;
-      }
-    } catch (bridgeError) {
-      console.error('ERPNext bridge failed (non-fatal):', bridgeError);
-    }
+  // Phase 13 — NOTHING from the public website goes direct: a booking lands
+  // as a CRM Lead first. Staff qualify it in Admin → Leads; converting the
+  // lead creates the customer AND (for booking leads) its service request.
+  let leadId: string | null = null;
+  try {
+    const lead = await createLead({
+      name: requestData.name,
+      email: requestData.email,
+      phone: requestData.phone,
+      subject: requestData.serviceLabel,
+      message: requestData.message,
+      source: 'booking',
+      subServiceLabel: requestData.subServiceLabel || undefined,
+      contactMethod: requestData.contactMethod,
+      status: 'new',
+    });
+    leadId = lead?.id ?? null;
+  } catch (internalError) {
+    console.error('Lead creation failed:', internalError);
+  }
+  if (!leadId) {
+    return { success: false, error: 'Could not record your request. Please try again or contact us.' };
   }
 
-  // Emails are best-effort: SMTP may be unconfigured (ENOTFOUND etc.).
-  // Log and continue — the request is already accepted above.
+  // Emails are best-effort: the lead is already recorded above, so a dead
+  // mailbox must never lose the enquiry.
   try {
-    const transporter = getTransporter();
+    const fromAddress = await resolveFromAddress();
+    const adminRecipients = await resolveAdminRecipients('BOOKING');
+    const transporter = await resolveTransporter();
 
-    const adminHtml = await render(
-      React.createElement(AdminServiceRequestEmail, { data: requestData })
-    );
-
-    try {
-      await transporter.sendMail({
-        from: fromAddress,
-        to: adminRecipients,
-        subject: `New Service Request: ${requestData.serviceLabel}`,
-        html: adminHtml,
-        replyTo: requestData.email || undefined,
-      });
-    } catch (emailError) {
-      console.error('Admin notification email failed (non-fatal):', emailError);
+    if (adminRecipients.length > 0) {
+      try {
+        const adminHtml = await render(
+          React.createElement(AdminServiceRequestEmail, { data: requestData })
+        );
+        await transporter.sendMail({
+          from: fromAddress,
+          to: adminRecipients,
+          subject: `New lead: ${requestData.serviceLabel}`,
+          html: adminHtml,
+          replyTo: requestData.email || undefined,
+        });
+      } catch (emailError) {
+        console.error('Admin notification email failed (non-fatal):', emailError);
+      }
+    } else {
+      console.error('No admin recipient configured (non-fatal; lead recorded).');
     }
 
-    // Send confirmation email to customer (only if they shared an email)
     if (requestData.email) {
       try {
         const customerHtml = await render(
@@ -112,12 +105,12 @@ export async function submitServiceRequest(
       }
     }
 
-    return { success: true, reference };
+    return { success: true, reference: null };
   } catch (error) {
     console.error('Error in submitServiceRequest:', error);
-    if (error instanceof Error) {
-       return { success: false, error: error.message };
-    }
-    return { success: false, error: 'An unexpected error occurred on the server.' };
+    // The lead was recorded — report success rather than losing the enquiry
+    // to a mail failure.
+    console.error('Mail stage failed after lead recorded (non-fatal):', error);
+    return { success: true, reference: null };
   }
 }

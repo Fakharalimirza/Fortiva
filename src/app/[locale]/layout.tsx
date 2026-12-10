@@ -10,6 +10,8 @@ import Footer from '@/components/layout/footer';
 import { ThemeProvider } from '@/components/theme-provider';
 import LenisProvider from '@/components/lenis-provider';
 import Spotlight from '@/components/spotlight';
+import { SiteSettingsProvider } from '@/components/site-settings-provider';
+import { getSiteSettings } from '@/lib/internal/settings-service';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,59 +40,78 @@ const tajawal = Tajawal({
   variable: '--font-tajawal',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fortivaservice.com';
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const settings = await getSiteSettings(locale);
+  const siteUrl = settings.url || process.env.NEXT_PUBLIC_SITE_URL || 'https://fortivaservice.com';
+  const title = `${settings.companyName} - ${settings.tagline || 'Documents Clearing'}`;
+  const description =
+    locale === 'ar'
+      ? 'خدمات إنجاز المعاملات، الطباعة، الترجمة ومتابعة التصديق في دبي. اطلب خدمتك أونلاين اليوم.'
+      : 'Licensed documents clearing, typing, translation, attestation follow-up, and copying services in Dubai. Request a service online today!';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  icons: {
-    icon: '/icon.svg',
-  },
-  title: {
-    default: 'Fortiva Conveniencer Documents Clearing Services EST. - Documents Clearing in Dubai',
-    template: '%s | Fortiva Documents Clearing Services',
-  },
-  description: 'Licensed documents clearing, typing, translation, attestation follow-up, and copying services in Dubai. Request a service online today!',
-  keywords: ['documents clearing dubai', 'typing services dubai', 'translation services dubai', 'attestation services dubai', 'documents copying dubai', 'takhlees dubai', 'tasheel services', 'mofa attestation dubai', 'legal translation dubai'],
-  openGraph: {
-    title: {
-        default: 'Fortiva Conveniencer Documents Clearing Services EST. - Documents Clearing in Dubai',
-        template: '%s | Fortiva Documents Clearing Services',
+  return {
+    metadataBase: new URL(siteUrl),
+    icons: {
+      icon: settings.iconUrl || '/icon.svg',
+      shortcut: settings.iconUrl || '/icon.svg',
+      apple: settings.iconUrl || '/icon.svg',
     },
-    description: 'Your trusted partner for documents clearing, typing, translation, and attestation follow-up in Dubai.',
-    url: '/',
-    siteName: 'Fortiva Conveniencer Documents Clearing Services EST.',
-    images: [
-      {
-        url: '/og-image.png', // Must be an absolute URL
-        width: 1200,
-        height: 630,
-        alt: 'Fortiva Documents Clearing Services',
-      },
+    title: {
+      default: title,
+      template: `%s | ${settings.shortName}`,
+    },
+    description,
+    keywords: [
+      'documents clearing dubai',
+      'typing services dubai',
+      'translation services dubai',
+      'attestation services dubai',
+      'documents copying dubai',
+      'takhlees dubai',
+      'tasheel services',
+      'mofa attestation dubai',
+      'legal translation dubai',
     ],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: {
-        default: 'Fortiva Conveniencer Documents Clearing Services EST. - Documents Clearing in Dubai',
-        template: '%s | Fortiva Documents Clearing Services',
+    openGraph: {
+      title,
+      description,
+      url: '/',
+      siteName: settings.companyName,
+      images: [
+        {
+          url: settings.logoUrl || '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: settings.companyName,
+        },
+      ],
+      locale: locale === 'ar' ? 'ar_AE' : 'en_US',
+      type: 'website',
     },
-    description: 'Your trusted partner for documents clearing, typing, translation, and attestation follow-up in Dubai.',
-    images: ['/og-image.png'], // Must be an absolute URL
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [settings.logoUrl || '/og-image.png'],
+    },
+    robots: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
-  },
-};
+  };
+}
 
 export function generateStaticParams() {
   return [{locale: 'en'}, {locale: 'ar'}];
@@ -106,6 +127,7 @@ export default async function RootLayout({
   const { locale } = await params;
   unstable_setRequestLocale(locale);
   const messages = await getMessages();
+  const siteSettings = await getSiteSettings(locale);
 
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning className={`${inter.variable} ${sora.variable} ${cairo.variable} ${tajawal.variable}`}>
@@ -119,14 +141,16 @@ export default async function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <div className="flex flex-col min-h-screen overflow-x-hidden">
-              <ClientHeader />
-              <main className="flex-grow">
-                {children}
-              </main>
-              <Footer />
-            </div>
-            <Toaster />
+            <SiteSettingsProvider settings={siteSettings}>
+              <div className="flex flex-col min-h-screen overflow-x-hidden">
+                <ClientHeader />
+                <main className="flex-grow">
+                  {children}
+                </main>
+                <Footer />
+              </div>
+              <Toaster />
+            </SiteSettingsProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

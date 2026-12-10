@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  experimental: {
+    serverActions: {
+      // Default is 1 MB, too small for customer document uploads. One upload
+      // carries at most 25 MB of files (see src/lib/internal/documents.ts).
+      bodySizeLimit: '30mb',
+    },
+  },
   images: {
     remotePatterns: [
       {

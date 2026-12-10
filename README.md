@@ -2,9 +2,11 @@
 
 A modern, localized (English/Arabic) website for Fortiva Conveniencer
 Documents Clearing Services EST. (Trade License No. 1653193, Dubai).
-Service requests create an ERPNext Customer + Issue with tracking reference
-(`ISS-…`, lookup at `/track`); contact messages create an ERPNext Lead;
-email notifications are best-effort via SMTP (never fatal).
+Service requests create an internal customer + service request with tracking reference
+(`ISS-…`, lookup at `/track`) via the custom internal management system; contact messages
+create internal leads; email notifications are best-effort via SMTP (never fatal).
+The backend admin is being replaced by a custom internal dashboard + management system
+(protected routes; Phase 2 auth live, see `PROJECT.md` / `AI/context.md`).
 
 ## Tech Stack
 
@@ -12,7 +14,10 @@ email notifications are best-effort via SMTP (never fatal).
 - **Styling**: Tailwind CSS & ShadCN UI
 - **Localization**: next-intl (en/ar, RTL)
 - **Email**: Nodemailer (SMTP) + react-email templates
-- **Admin/ERP**: ERPNext v16 (self-hosted, REST bridge in `src/lib/erpnext.ts`)
+- **Admin**: Custom internal dashboard — protected auth (Phase 2, HMAC session at
+  `/en/admin`), dashboard UI (Phase 3), workflow integration (Phase 4); ERPNext bridge
+  decommissioned (Phase 5, file removed, live flows use the internal service). See
+  `PROJECT.md` §3.8–§3.9.
 
 ## Getting Started
 

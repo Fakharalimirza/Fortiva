@@ -9,7 +9,7 @@ import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import React from 'react';
 import ServiceOfferings from '@/components/service-offerings';
 import ServiceRelated from '@/components/service-related';
-import { SITE } from '@/lib/site';
+import { getSiteSettings } from '@/lib/internal/settings-service';
 
 type Props = {
   params: Promise<{ slug: string; locale: string }>;
@@ -45,6 +45,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const tServices = await getTranslations({ locale, namespace: 'Services' });
   const tGeneral = await getTranslations({ locale, namespace: 'General' });
   const tHeader = await getTranslations({ locale, namespace: 'Header' });
+  const settings = await getSiteSettings(locale);
   const service = services.find(s => s.slug === slug);
 
   if (!service) {
@@ -67,12 +68,16 @@ export default async function ServiceDetailPage({ params }: Props) {
 
       <div className="container py-10 md:py-16 relative">
         {/* Breadcrumbs + back */}
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary transition-colors">{tHeader('home')}</Link>
-          <ChevronRight className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`} />
-          <Link href="/services" className="hover:text-primary transition-colors">{tHeader('services')}</Link>
-          <ChevronRight className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`} />
-          <span className="text-foreground font-medium truncate max-w-[40vw]">{tServices(service.titleKey)}</span>
+        <nav
+          aria-label="Breadcrumb"
+          style={{ flexWrap: 'nowrap', whiteSpace: 'nowrap' }}
+          className="mb-6 flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-hidden text-sm text-muted-foreground"
+        >
+          <Link href="/" className="shrink-0 hover:text-primary transition-colors">{tHeader('home')}</Link>
+          <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
+          <Link href="/services" className="shrink-0 hover:text-primary transition-colors">{tHeader('services')}</Link>
+          <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
+          <span className="min-w-0 truncate text-foreground font-medium">{tServices(service.titleKey)}</span>
         </nav>
         <div className="mb-8">
           <Button asChild variant="ghost" size="sm">
@@ -146,7 +151,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                   <Link href={`/booking?service=${service.slug}`}>{tGeneral('bookThisService')}</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="w-full rounded-full min-h-[52px]">
-                  <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
+                  <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer">
                     {tHeader('whatsApp')}
                   </a>
                 </Button>
@@ -193,7 +198,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                 <Link href={`/booking?service=${service.slug}`}>{tGeneral('bookThisService')}</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full px-8 min-h-[52px]">
-                <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
+                <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer">
                   {tHeader('whatsApp')}
                 </a>
               </Button>

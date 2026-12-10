@@ -1,4 +1,27 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["PROJECT.md", "DEPLOY_CPANEL.md", "README.md", "docs/decisions.md", "docs/blueprint.md"]
+  "instructions": [
+    "AI/AGENTS.md",
+    "AI/context.md",
+    "AI/plan.md",
+    "AI/docs.md"
+  ],
+  "commands": {
+    "context": {
+      "description": "Load relevant Fortiva context",
+      "agent": "explore",
+      "subagent": true,
+      "template": "Load context for: $ARGUMENTS. Read AI/context.md and relevant code. Return concise context. Do not scan whole codebase unless needed."
+    },
+    "plan": {
+      "description": "Plan Fortiva change",
+      "agent": "plan",
+      "template": "Create a plan for: $ARGUMENTS using AI/context.md and relevant code. Do not edit source unless explicitly asked."
+    },
+    "docs": {
+      "description": "Update Fortiva docs after changes",
+      "agent": "build",
+      "template": "Update docs for: $ARGUMENTS: README, PROJECT, decisions, context, blueprint. Keep docs in sync."
+    }
+  }
 }

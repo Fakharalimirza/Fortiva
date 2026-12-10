@@ -4,15 +4,17 @@
 import { z } from 'zod';
 import { render } from '@react-email/render';
 import AdminContactNoticeEmail from '@/emails/admin-contact-notice';
-import { getTransporter, getFromAddress, getAdminRecipients } from '@/lib/mailer';
-import { isErpConfigured, createWebsiteLead } from '@/lib/erpnext';
+import { resolveTransporter, resolveFromAddress, resolveAdminRecipients } from '@/lib/mailer';
+import { createLead } from '@/lib/internal/service';
 import * as React from 'react';
 
 const contactSchema = z.object({
   name: z.string().min(2),
   email: z.string().email(),
+  phone: z.string().max(30).optional().or(z.literal('')),
   subject: z.string().min(3),
   message: z.string().min(10),
+  consent: z.boolean().refine((v) => v === true),
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;
@@ -25,26 +27,26 @@ export async function submitContactForm(data: ContactFormValues) {
     return { success: false, error: 'Invalid data provided.' };
   }
 
-  // ERP record first: a Contact message becomes a Website Lead so nothing
-  // is ever lost to a dead mailbox. Email below is best-effort.
-  if (isErpConfigured()) {
-    try {
-      await createWebsiteLead({
-        name: validatedData.data.name,
-        email: validatedData.data.email,
-        subject: validatedData.data.subject,
-        message: validatedData.data.message,
-      });
-    } catch (bridgeError) {
-      console.error('ERPNext bridge failed (non-fatal):', bridgeError);
-    }
+  // Internal management system first: a Contact message becomes a Website Lead
+  // so nothing is ever lost to a dead mailbox. Email below is best-effort.
+  try {
+    await createLead({
+      name: validatedData.data.name,
+      email: validatedData.data.email,
+      phone: validatedData.data.phone || undefined,
+      subject: validatedData.data.subject,
+      message: validatedData.data.message,
+      source: 'website',
+    });
+  } catch (internalError) {
+    console.error('Internal service failed (non-fatal):', internalError);
   }
 
   try {
-    const fromAddress = getFromAddress();
-    const adminRecipients = getAdminRecipients('CONTACT');
+    const fromAddress = await resolveFromAddress();
+    const adminRecipients = await resolveAdminRecipients('CONTACT');
     if (adminRecipients.length === 0) {
-      console.error('ADMIN_EMAIL_CONTACT environment variable is not set (non-fatal).');
+      console.error('No admin recipient configured (Settings → Notifications or ADMIN_EMAIL_CONTACT, non-fatal).');
       return { success: true };
     }
 
@@ -53,7 +55,7 @@ export async function submitContactForm(data: ContactFormValues) {
     );
 
     try {
-      await getTransporter().sendMail({
+      await (await resolveTransporter()).sendMail({
         from: fromAddress,
         to: adminRecipients,
         subject: `New Contact Message: ${validatedData.data.subject}`,

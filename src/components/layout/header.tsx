@@ -9,7 +9,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import LanguageSwitcher from '@/components/language-switcher';
 import { motion } from 'framer-motion';
 import SiteWordmark from '@/components/site-wordmark';
-import { SITE } from '@/lib/site';
+import { useSiteSettings } from '@/components/site-settings-provider';
 
 const navLinks = [
   { href: '/', key: 'home' },
@@ -26,6 +26,7 @@ type HeaderProps = {
 export default function Header({ pathname }: HeaderProps) {
   const t = useTranslations('Header');
   const locale = useLocale() as 'en' | 'ar';
+  const settings = useSiteSettings();
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function Header({ pathname }: HeaderProps) {
     <motion.header
       initial={false}
       animate={{ height: scrolled ? 64 : 80, borderColor: scrolled ? 'hsl(var(--border))' : 'transparent' }}
-      className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 shadow-sm"
+      className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 shadow-sm print:hidden"
     >
       <div className="container flex h-full items-center justify-between">
         <SiteWordmark />
@@ -72,7 +73,7 @@ export default function Header({ pathname }: HeaderProps) {
           <LanguageSwitcher />
           <ThemeToggle />
            <Button asChild size="icon" className="bg-green-500 hover:bg-green-600 text-white hover:text-white/90 shadow-[0_4px_14px_rgba(34,197,94,0.35)]">
-            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t('whatsApp')}>
+            <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t('whatsApp')}>
               <svg
                 aria-hidden="true"
                 focusable="false"
@@ -124,7 +125,7 @@ export default function Header({ pathname }: HeaderProps) {
               </nav>
                <div className="mt-auto flex flex-col gap-2 border-t pt-4">
                   <Button asChild className="w-full bg-green-500 hover:bg-green-600 text-white" onClick={closeSheet}>
-                    <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
+                    <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
                       <svg
                         aria-hidden="true"
                         focusable="false"
