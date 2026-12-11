@@ -34,10 +34,10 @@ export default async function AdminProfilePage({ params, searchParams }: PagePro
         <p>
           <span className="text-muted-foreground">{t('email')}:</span> <span dir="ltr">{session.email}</span>
         </p>
-        <p className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="text-muted-foreground">{t('role')}:</span>
           <Badge variant="outline">{t(`roles.${session.role}`)}</Badge>
-        </p>
+        </div>
         {view?.lastLoginAt && (
           <p>
             <span className="text-muted-foreground">{t('lastLogin')}:</span> {view.lastLoginAt}
