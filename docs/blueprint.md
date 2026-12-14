@@ -5,19 +5,16 @@
 - Homepage Hero Section: Animated hero (rotating service keywords, typewriter subtitle, live stats, tappable service pills, services ticker) with prominent 'Request a Service' and WhatsApp calls-to-action. Dedicated compact layout for phones/tablets.
 - Services Overview: The 6 licensed activities (documents clearing, copying, maps & drawings, translation/editing, typing/photocopying, attestation follow-up) with icons and short descriptions, EN + AR.
 - Testimonials: Placeholder client stories (initial monograms, no stock faces) until real reviews arrive.
-- Service Request Form: Name, phone, optional email, service + sub-service, preferred contact channel, and message. Submissions create an internal customer + service request (tracking reference `ISS-…`) through the internal management system and send best-effort email notifications.
+- Service Request Form: Name, phone, optional email, service + sub-service, preferred contact channel, and message. Submissions create a CRM lead; staff convert it to a customer + service request (tracking reference `ISS-…`). Best-effort email notifications.
 - Tracking Portal: Public `/track` page — enter a reference to see the 6-stage transaction timeline (Received → Delivered).
 - Service Detail Pages: Split premium hero, per-offering book links (`?service=&item=`), trust band, related services.
 - Contact Page: Methods-first grid (call/WhatsApp/email tap cards), message form with subject presets, visit + hours + Dubai map, WhatsApp band.
-- ERPNext Bridge: `src/lib/erpnext.ts` — service requests upsert Customer by phone + create Issue (`ISS-…`), contact messages create Lead (+ Comment); email failures never fail a submission. (Current until decommission Phase 5; being replaced by the internal management system.)
 
 ## Internal Admin / Management System:
 
-- **Phase 1 (done):** internal domain model + service layer in `src/lib/internal/` (in-memory store; later XAMPP MySQL).
-- **Phase 2 (done):** protected admin at `/en/admin` — login `/en/admin/login` (server actions + HMAC session cookie `fortiva_admin_session`, Web Crypto HMAC-SHA256, 8h TTL), middleware edge gate in `src/middleware.ts`, session-checked API `GET /en/admin/api/customers`.
-- **Phase 3 (next):** admin dashboard UI (customers, service requests, leads, tracking) wired to internal service.
-- **Phase 4:** website booking/contact/tracking workflows switch to internal service.
-- **Phase 5:** decommission ERPNext.
+- Protected admin at `/en/admin` (login `/en/admin/login`, HMAC session cookie `fortiva_admin_session`, 8h TTL; middleware edge gate + server-side verification).
+- Modules: CRM leads, customers (+ documents), service requests (lifecycle, comments, customer actions), billing (quotations → invoices → payments → credit notes, VAT 5%/0%), reviews, settings + service catalog, users & roles.
+- Data: `src/lib/internal/` service layer over MySQL/MariaDB (`db/internal-schema.sql`). No external ERP.
 
 ## Style Guidelines:
 

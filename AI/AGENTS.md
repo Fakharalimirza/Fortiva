@@ -3,7 +3,7 @@
 - Use `AI/context.md` for project context.
 - Use `AI/plan.md` for planning.
 - Use `AI/docs.md` for documentation updates.
-- Current objective: replace ERPNext with an internal dashboard and management system with protected routes.
+- Current state: internal dashboard and management system is the only backend (ERPNext fully removed 2026-12-14).
 - Phase status:
   - Phase 1: internal domain model and service layer — completed.
   - Phase 2: protected admin auth (`/en/admin`, `/en/admin/login`, session, customers API) — completed.
@@ -24,6 +24,5 @@
 - Public flows use internal service: booking → `/en/booking`, contact → `/en/contact`, track → `/en/track`.
 - Admin design: custom shell `src/components/admin/admin-shell.tsx` (off-canvas sidebar + header + avatar/sign-out), tables `src/components/admin/admin-{customers,service-requests,leads}-table.tsx` (search/filters/pagination), login card redesign; design guidelines in `AI/admin-portal-design.md`. Public header/footer hidden on admin via `isAdminPath`.
 - Verify (run before saying done): `npm run typecheck` (1 pre-existing error in `src/navigation.ts`, suppressed at build), `npm run build` (passed).
-- ERPNext local: `http://localhost:8080` — legacy only (decommissioned Phase 5).
 
 - Next.js dev server: `npm run dev` → http://localhost:9002. After killing/restarting, clear `.next` if the `@vercel/turbopack-next/internal/font/google/font` error appears (stale Turbopack cache).

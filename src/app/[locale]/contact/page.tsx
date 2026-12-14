@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import LazyMap from '@/components/lazy-map';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Phone, Mail, MapPin, Clock, Loader2, ChevronRight, CheckCircle2, Navigation } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, Loader2, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { submitContactForm } from './actions';
@@ -92,7 +93,7 @@ export default function ContactPage() {
       } else {
         throw new Error(result.error);
       }
-    } catch (error) {
+    } catch {
       toast({
         variant: 'destructive',
         title: t('formStatus.errorTitle'),
@@ -114,7 +115,7 @@ export default function ContactPage() {
           style={{ flexWrap: 'nowrap', whiteSpace: 'nowrap' }}
           className="mb-6 flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-hidden text-sm text-muted-foreground"
         >
-          <Link href="/" className="shrink-0 hover:text-primary transition-colors">{tHeader('home')}</Link>
+          <Link href="/" className="inline-flex shrink-0 items-center hover:text-primary transition-colors">{tHeader('home')}</Link>
           <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
           <span className="min-w-0 truncate text-foreground font-medium">{tHeader('contact')}</span>
         </nav>
@@ -126,16 +127,16 @@ export default function ContactPage() {
           transition={{ duration: 0.5 }}
           className="text-center max-w-3xl mx-auto"
         >
-          <span className="inline-block text-[13px] font-bold tracking-widest uppercase text-emerald-800 dark:text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 mb-3">
+          <span className="inline-block text-[13px] font-bold tracking-widest uppercase text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 mb-3">
             {t('eyebrow')}
           </span>
-          <h1 className="text-4xl md:text-5xl font-bold font-headline text-emerald-950 dark:text-primary leading-tight">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-lux leading-tight">
             {t('title')}
           </h1>
           <p className="text-base md:text-lg text-muted-foreground mt-4 leading-relaxed">
             {t('subtitle')}
           </p>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.07] px-4 py-2 text-sm font-medium text-emerald-900 dark:text-primary">
+          <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.07] px-4 py-2 text-sm font-medium text-primary">
             <Clock className="w-4 h-4" />
             {t('responsePromise')}
           </div>
@@ -155,7 +156,7 @@ export default function ContactPage() {
               whileTap={{ scale: 0.98 }}
               className="group flex flex-col items-center text-center gap-2 rounded-3xl border border-border bg-white dark:bg-card px-6 py-7 shadow-md transition-all hover:border-primary/40 hover:shadow-lg min-h-[150px] justify-center"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-emerald-900 dark:bg-primary/10 dark:text-primary border border-primary/20 transition-transform duration-200 group-active:scale-95">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary dark:bg-primary/10 dark:text-primary border border-primary/20 transition-transform duration-200 group-active:scale-95">
                 <m.icon className="h-6 w-6" />
               </span>
               <span className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">{m.label}</span>
@@ -174,7 +175,7 @@ export default function ContactPage() {
             <CardContent className="flex-grow flex flex-col p-6 pt-0">
               {sent ? (
                 <div className="flex flex-col items-center justify-center text-center py-10 space-y-4">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-emerald-800 dark:text-primary border border-primary/25">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary border border-primary/25">
                     <CheckCircle2 className="h-8 w-8" />
                   </span>
                   <h3 className="text-xl font-bold font-headline">{t('sentTitle')}</h3>
@@ -289,12 +290,12 @@ export default function ContactPage() {
           <div className="lg:col-span-5 flex flex-col gap-4 md:gap-5">
             <div className="rounded-3xl border border-border bg-white dark:bg-card p-5 shadow-md">
               <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-emerald-900 dark:bg-primary/10 dark:text-primary border border-primary/20">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary dark:bg-primary/10 dark:text-primary border border-primary/20">
                   <MapPin className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
                   <p className="font-bold text-[15px] leading-snug">{settings.address}</p>
-                  <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-emerald-800 dark:text-primary hover:underline">
+                  <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline">
                     {t('getDirections')}
                   </a>
                 </div>
@@ -303,7 +304,7 @@ export default function ContactPage() {
 
             <div className="rounded-3xl border border-border bg-white dark:bg-card p-5 shadow-md">
               <div className="flex items-center gap-3 mb-3">
-                <Clock className="h-5 w-5 text-emerald-800 dark:text-primary" />
+                <Clock className="h-5 w-5 text-primary" />
                 <span className="font-bold">{t('officeHours')}</span>
               </div>
               <ul className="text-[15px] space-y-2 text-muted-foreground">
@@ -314,22 +315,13 @@ export default function ContactPage() {
             </div>
 
             <div className="rounded-3xl overflow-hidden shadow-md border border-border">
-              <iframe
-                src={settings.mapsEmbed}
-                width="100%"
-                height="260"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Dubai map"
-              />
+              <LazyMap src={settings.mapsEmbed} title="Dubai map" />
             </div>
           </div>
         </div>
 
         {/* WhatsApp conversion band */}
-        <div className="mt-10 md:mt-14 rounded-3xl bg-green-600 dark:bg-green-700 p-6 md:p-8 shadow-lg text-center text-white relative overflow-hidden">
+        <div className="mt-10 md:mt-14 rounded-3xl p-6 md:p-8 shadow-lg text-center text-[#F3E3C3] border border-[#E2C08D]/40 [background-image:radial-gradient(90%_120%_at_15%_0%,#1C2A4A_0%,#0B1120_55%,#070B14_100%)] relative overflow-hidden">
           <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "20px 20px" }} />
           <p className="font-bold font-headline text-xl md:text-2xl relative">Prefer to chat?</p>
           <p className="opacity-90 mt-1 mb-5 relative">{t('responsePromise')}</p>

@@ -18,13 +18,11 @@ export default function SiteWordmark({
   const locale = useLocale();
   const isAr = locale === 'ar';
   const settings = useSiteSettings();
-  const accentLetter = (settings.shortName || settings.companyNameEn || 'F').trim().charAt(0).toUpperCase() || 'F';
 
   return (
     <Link
       href="/"
       onClick={onClick}
-      aria-label={settings.companyName}
       className={cn('flex items-center gap-2.5 font-headline', className)}
     >
       {settings.logoUrl ? (
@@ -35,9 +33,13 @@ export default function SiteWordmark({
           className="h-9 w-auto max-w-[140px] shrink-0 object-contain"
         />
       ) : (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground text-xl font-extrabold shadow-sm">
-          {accentLetter}
-        </span>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/brand/fortiva-mark.svg"
+          alt=""
+          aria-hidden
+          className="h-10 w-auto shrink-0"
+        />
       )}
       <span className="flex flex-col leading-none">
         <span className={cn('font-extrabold tracking-wide text-foreground', compact ? 'text-lg' : 'text-xl')}>

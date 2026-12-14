@@ -24,7 +24,7 @@ import {
   type BillingActionState,
 } from '@/app/[locale]/admin/(panel)/billing/actions';
 import { BILLING_IDLE } from './admin-billing-shared';
-import { formatAed } from './admin-utils';
+import { billingMessageKey, formatAed } from './admin-utils';
 import { SearchableSelect, type SearchableOption } from './searchable-select';
 
 export type CatalogOption = {
@@ -183,7 +183,7 @@ export function AdminBillingBuilder({
     state.status === 'error'
       ? state.reason === 'validation'
         ? 'messages.validation'
-        : `messages.${state.reason}`
+        : billingMessageKey(state.reason)
       : null;
 
   return (

@@ -1,17 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#047857"/>
-      <stop offset="0.55" stop-color="#065f46"/>
-      <stop offset="1" stop-color="#365314"/>
+      <stop offset="0" stop-color="#1C2A4A"/>
+      <stop offset="0.5" stop-color="#0B1120"/>
+      <stop offset="1" stop-color="#070B14"/>
     </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#E2C08D" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#E2C08D" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="2" fill="#ffffff" opacity="0.12"/>
+      <circle cx="2" cy="2" r="2" fill="#F3E3C3" opacity="0.08"/>
     </pattern>
+    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#8C6A2B"/>
+      <stop offset="0.28" stop-color="#E9CD86"/>
+      <stop offset="0.5" stop-color="#B8903F"/>
+      <stop offset="0.72" stop-color="#F4E1A6"/>
+      <stop offset="1" stop-color="#A47B33"/>
+    </linearGradient>
+    <linearGradient id="goldtext" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E7C97F"/>
+      <stop offset="0.5" stop-color="#C79E4C"/>
+      <stop offset="1" stop-color="#9C7430"/>
+    </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
   <rect width="1600" height="900" fill="url(#dots)"/>
-  <text x="800" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="340" font-weight="bold" fill="#ffffff" opacity="0.16">F</text>
-  <text x="800" y="640" text-anchor="middle" font-family="Arial, sans-serif" font-size="72" font-weight="bold" letter-spacing="18" fill="#ffffff" opacity="0.85">FORTIVA</text>
-  <text x="800" y="695" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" letter-spacing="6" fill="#ffffff" opacity="0.6">DOCUMENTS CLEARING SERVICES</text>
+
+  <!-- Fortiva F mark (same shapes as /brand/fortiva-mark.svg) -->
+  <g transform="translate(672 100) scale(2)">
+    <path fill="#000000" opacity="0.22" d="M10 134 L10 36 C10 18 22 6 42 6 L118 6 L102 26 C96 32 90 34 80 34 L54 36 C42 37 36 46 34 58 C30 84 24 112 10 134 Z"/>
+    <path fill="url(#gold)" d="M10 134 C22 112 26 86 32 62 C40 32 58 16 90 12 L118 6 C110 22 100 32 80 36 C60 40 50 52 45 72 C39 96 30 118 10 134 Z"/>
+    <path fill="#000000" opacity="0.22" d="M38 102 C48 80 60 70 82 66 L104 62 C98 76 88 84 70 88 C56 91 46 96 38 102 Z" transform="translate(-3 5)"/>
+    <path fill="url(#gold)" d="M40 98 C50 78 62 68 84 64 L106 60 C100 74 90 82 72 86 C58 89 48 92 40 98 Z"/>
+  </g>
+
+  <!-- FORTIVA wordmark (same shapes as /brand/fortiva-logo-white.svg) -->
+  <g transform="translate(391 450) scale(2.4)" opacity="0.92">
+    <g fill="none" stroke="#F7EFE0" stroke-width="10.5" stroke-linejoin="miter">
+      <path d="M4.5 60 V4.5 H38 M4.5 30 H33"/>
+      <circle cx="78" cy="30" r="25.5"/>
+      <path d="M120 60 V4.5 H140 A13.5 13.5 0 0 1 140 31.5 H120 M137 31.5 L156 60"/>
+      <path d="M164 4.5 H206 M185 4.5 V60"/>
+      <path d="M220 0 V60"/>
+    </g>
+    <polygon fill="#F7EFE0" points="233,0 245,0 260,44 275,0 287,0 266,60 254,60"/>
+    <polygon fill="url(#goldtext)" points="267,60 296,0 308,0 341,60 328,60 302,13 280,60"/>
+  </g>
+
+  <!-- Tagline -->
+  <path stroke="#C79E4C" stroke-width="3" d="M391 668 h60 M1149 668 h60"/>
+  <text x="800" y="678" text-anchor="middle" fill="#F3E3C3" opacity="0.8" font-family="Montserrat, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="500" textLength="640" lengthAdjust="spacing">DOCUMENTS CLEARING SERVICES</text>
 </svg>

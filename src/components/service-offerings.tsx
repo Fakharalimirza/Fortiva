@@ -58,7 +58,7 @@ export default function ServiceOfferings({
             href={`/booking?service=${slug}&item=${encodeURIComponent(item.key)}`}
             className="group flex items-center gap-3 rounded-2xl border border-border bg-white dark:bg-card px-4 py-3.5 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md active:scale-[0.99] min-h-[56px]"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-emerald-900 dark:bg-primary/10 dark:text-primary border border-primary/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary dark:bg-primary/10 dark:text-primary border border-primary/20">
               <Check className="h-4 w-4" />
             </span>
             <span className="flex-1 text-[15px] font-medium leading-snug">{item.label}</span>

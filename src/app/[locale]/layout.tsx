@@ -27,14 +27,20 @@ const sora = Sora({
 });
 
 const cairo = Cairo({
-  subsets: ['latin', 'arabic'],
+  // Arabic glyphs only: Latin text uses Inter/Sora first. Not preloaded, so English pages never
+  // download it; the browser fetches it on demand when Arabic text renders (unicode-range).
+  subsets: ['arabic'],
+  preload: false,
   display: 'swap',
   weight: ['600', '700', '800'],
   variable: '--font-cairo',
 });
 
 const tajawal = Tajawal({
-  subsets: ['latin', 'arabic'],
+  // Arabic glyphs only: Latin text uses Inter/Sora first. Not preloaded, so English pages never
+  // download it; the browser fetches it on demand when Arabic text renders (unicode-range).
+  subsets: ['arabic'],
+  preload: false,
   display: 'swap',
   weight: ['400', '500', '700'],
   variable: '--font-tajawal',
@@ -142,7 +148,7 @@ export default async function RootLayout({
             disableTransitionOnChange
           >
             <SiteSettingsProvider settings={siteSettings}>
-              <div className="flex flex-col min-h-screen overflow-x-hidden">
+              <div className="flex flex-col min-h-screen overflow-x-clip">
                 <ClientHeader />
                 <main className="flex-grow">
                   {children}

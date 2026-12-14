@@ -35,6 +35,8 @@ const PUBLIC_PREFIXES = [
   '/contact',
   '/privacy-policy',
   '/terms-and-conditions',
+  // `/admin` → `/en/admin` (then the admin gate below runs on the locale path).
+  '/admin',
 ];
 
 function resolvePublicRedirect(pathname: string): string | null {
@@ -42,7 +44,7 @@ function resolvePublicRedirect(pathname: string): string | null {
   if (exact) return exact;
   for (const prefix of PUBLIC_PREFIXES) {
     if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
-      return `/en${pathname === prefix ? '' : pathname}`;
+      return `/en${pathname}`;
     }
   }
   return null;

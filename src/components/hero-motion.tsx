@@ -1,13 +1,18 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+/** True when the element is not rendered (e.g. inside the CSS-hidden hero on the other breakpoint). */
+const isHidden = (el: HTMLElement | null) => !el || el.offsetParent === null;
 import { Counter } from "@/components/counter";
 
 /** Continuously flipping keyword. Timer-based (touch-safe), pauses when tab hidden. */
 export function RotatingWord({ words }: { words: string[] }) {
   const [index, setIndex] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (isHidden(ref.current)) return;
     let visible = true;
     const onVis = () => { visible = !document.hidden; };
     document.addEventListener("visibilitychange", onVis);
@@ -15,7 +20,7 @@ export function RotatingWord({ words }: { words: string[] }) {
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
   }, [words.length]);
   return (
-    <span className="block h-[1.25em] overflow-hidden" aria-live="off">
+    <span ref={ref} className="block h-[1.25em] overflow-hidden" aria-live="off">
       <AnimatePresence mode="wait">
         <motion.span
           key={words[index]}
@@ -23,7 +28,7 @@ export function RotatingWord({ words }: { words: string[] }) {
           animate={{ y: "0%", opacity: 1 }}
           exit={{ y: "-70%", opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          className="block text-accent drop-shadow-[0_2px_14px_rgba(0,0,0,0.4)]"
+          className="block text-[#F3E3C3] drop-shadow-[0_2px_14px_rgba(0,0,0,0.4)]"
         >
           {words[index]}
         </motion.span>
@@ -35,9 +40,10 @@ export function RotatingWord({ words }: { words: string[] }) {
 /** Letter-by-letter subtitle. Prints instantly under reduced-motion. */
 export function Typewriter({ text }: { text: string }) {
   const [len, setLen] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     setLen(0);
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (isHidden(ref.current) || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       setLen(text.length);
       return;
     }
@@ -60,7 +66,7 @@ export function Typewriter({ text }: { text: string }) {
       document.removeEventListener("visibilitychange", onVis);
     };
   }, [text]);
-  return <span className={len < text.length ? "type-caret" : undefined}>{text.slice(0, len)}</span>;
+  return <span ref={ref} className={len < text.length ? "type-caret" : undefined}>{text.slice(0, len)}</span>;
 }
 
 export interface HeroChip {

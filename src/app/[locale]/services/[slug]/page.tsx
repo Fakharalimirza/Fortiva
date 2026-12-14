@@ -73,9 +73,9 @@ export default async function ServiceDetailPage({ params }: Props) {
           style={{ flexWrap: 'nowrap', whiteSpace: 'nowrap' }}
           className="mb-6 flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-hidden text-sm text-muted-foreground"
         >
-          <Link href="/" className="shrink-0 hover:text-primary transition-colors">{tHeader('home')}</Link>
+          <Link href="/" className="inline-flex shrink-0 items-center hover:text-primary transition-colors">{tHeader('home')}</Link>
           <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
-          <Link href="/services" className="shrink-0 hover:text-primary transition-colors">{tHeader('services')}</Link>
+          <Link href="/services" className="inline-flex shrink-0 items-center hover:text-primary transition-colors">{tHeader('services')}</Link>
           <ChevronRight className={`h-4 w-4 shrink-0 ${isRtl ? 'rotate-180' : ''}`} />
           <span className="min-w-0 truncate text-foreground font-medium">{tServices(service.titleKey)}</span>
         </nav>
@@ -104,13 +104,13 @@ export default async function ServiceDetailPage({ params }: Props) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
               <div className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 dark:bg-black/60 backdrop-blur px-4 py-2 text-sm font-semibold shadow">
-                <ServiceIcon className="w-4 h-4 text-emerald-800 dark:text-primary" />
-                <span className="text-emerald-950 dark:text-white">{tServices(service.titleKey)}</span>
+                <ServiceIcon className="w-4 h-4 text-primary" />
+                <span className="text-primary dark:text-white">{tServices(service.titleKey)}</span>
               </div>
             </div>
 
             <div>
-              <span className="inline-block text-[13px] font-bold tracking-widest uppercase text-emerald-800 dark:text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 mb-3">
+              <span className="inline-block text-[13px] font-bold tracking-widest uppercase text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1 mb-3">
                 {tGeneral('service')}
               </span>
               <h1 className="text-3xl md:text-5xl font-bold font-headline leading-tight">
@@ -131,7 +131,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                   <ul className="mt-3 space-y-2">
                     {previewItems.map((it) => (
                       <li key={it.key} className="flex items-start gap-2.5 text-[15px]">
-                        <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-primary mt-0.5 shrink-0" />
+                        <ShieldCheck className="w-5 h-5 text-primary mt-0.5 shrink-0" />
                         <span className="text-foreground/90">{it.label}</span>
                       </li>
                     ))}
@@ -158,7 +158,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               </div>
 
               <div className="flex items-center justify-center gap-4 pt-1 text-[13px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-primary" /> Lic. 1653193</span>
+                <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-primary" /> Lic. 1653193</span>
                 <span className="inline-flex items-center gap-1"><Languages className="w-3.5 h-3.5" /> EN + AR</span>
                 <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 4h reply</span>
               </div>
@@ -171,7 +171,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         <section className="mt-12 md:mt-16">
           <div className="flex items-end justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold font-headline text-emerald-950 dark:text-primary">
+              <h2 className="text-2xl md:text-3xl font-bold font-headline text-lux">
                 {tGeneral('ourOfferings')}
               </h2>
               <p className="text-muted-foreground mt-1">Tap any item to book it directly.</p>

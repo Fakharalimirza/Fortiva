@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { MessageCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,64 +50,51 @@ export default function MobileHero() {
 
       {/* Content */}
       <div className="relative z-10 mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-2 px-5 pb-12 pt-14 sm:gap-2.5 sm:pb-14 sm:pt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] backdrop-blur-md sm:text-xs [@media(max-height:700px)]:hidden"
+        <div
+          className="hero-in inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] backdrop-blur-md sm:text-xs [@media(max-height:700px)]:hidden"
         >
           <Sparkles className="h-3.5 w-3.5 text-primary" />
           {locale === "ar" ? "تخليص معاملات مرخص • دبي" : "Licensed Documents Clearing • Dubai"}
-        </motion.div>
+        </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.25 }}
+        {/* Rendered visible in the server HTML: this is the page's LCP element on phones. */}
+        <h1
           className="text-sheen font-headline text-[clamp(1.9rem,8.5vw,2.9rem)] font-bold leading-[1.15] drop-shadow-[0_2px_16px_rgba(0,0,0,0.4)]"
         >
           {tHome("heroTitle")}
-        </motion.h1>
+        </h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
+        <div className="hero-in" style={{ animationDelay: "0.25s" }}>
           <span className="inline-block rounded-full border border-accent/40 bg-accent/20 px-4 py-1 text-lg font-bold font-headline shadow-[0_0_24px_hsl(var(--accent)/0.35)] sm:text-xl [@media(max-height:700px)]:text-base">
             <RotatingWord words={heroWords} />
           </span>
-        </motion.div>
+        </div>
 
         <p className="max-w-md text-[13px] leading-relaxed text-white/90 min-h-[3.2em]">
           <Typewriter key={tHome("heroSubtitle")} text={tHome("heroSubtitle")} />
         </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55 }}
-          className="flex w-full max-w-sm flex-col gap-2 sm:gap-2.5 [@media(max-height:700px)]:gap-1.5"
+        <div
+          style={{ animationDelay: "0.4s" }}
+          className="hero-in flex w-full max-w-sm flex-col gap-2 sm:gap-2.5 [@media(max-height:700px)]:gap-1.5"
         >
           <MagneticButton>
             <Button asChild className="pulse-ring relative w-full rounded-full text-base shadow-[0_8px_30px_hsl(var(--primary)/0.45)] shimmer">
               <Link href="/booking">{tHome("heroButton")}</Link>
             </Button>
           </MagneticButton>
-          <Button asChild className="w-full rounded-full bg-green-500 text-base text-white hover:bg-green-600">
+          <Button asChild className="lux-off w-full rounded-full bg-green-700 text-base text-white hover:bg-green-800">
             <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
               <MessageCircle className="h-5 w-5" />
               {locale === "ar" ? "واتساب" : "WhatsApp"}
             </a>
           </Button>
-        </motion.div>
+        </div>
 
         {/* Swipeable service pills */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="-mx-5 hidden w-screen max-w-xl snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:flex [&::-webkit-scrollbar]:hidden"
+        <div
+          style={{ animationDelay: "0.55s" }}
+          className="hero-in -mx-5 hidden w-screen max-w-xl snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:flex [&::-webkit-scrollbar]:hidden"
         >
           {services.map((s) => (
             <Link
@@ -120,7 +106,7 @@ export default function MobileHero() {
               {tServices(`${s.slug}.title`)}
             </Link>
           ))}
-        </motion.div>
+        </div>
 
         <HeroStats items={chips} />
       </div>

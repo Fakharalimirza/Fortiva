@@ -2,11 +2,11 @@
 
 A modern, localized (English/Arabic) website for Fortiva Conveniencer
 Documents Clearing Services EST. (Trade License No. 1653193, Dubai).
-Service requests create an internal customer + service request with tracking reference
-(`ISS-…`, lookup at `/track`) via the custom internal management system; contact messages
-create internal leads; email notifications are best-effort via SMTP (never fatal).
-The backend admin is being replaced by a custom internal dashboard + management system
-(protected routes; Phase 2 auth live, see `PROJECT.md` / `AI/context.md`).
+Booking and contact forms both land as CRM leads in the internal management system;
+staff convert a booking lead into a customer + service request, which gets the tracking
+reference (`ISS-…`, lookup at `/track`). Email notifications are best-effort via SMTP (never fatal).
+Operations run in the built-in admin at `/en/admin` (CRM leads, customers, service
+requests, billing, settings, users & roles), backed by MySQL/MariaDB.
 
 ## Tech Stack
 
@@ -14,10 +14,10 @@ The backend admin is being replaced by a custom internal dashboard + management 
 - **Styling**: Tailwind CSS & ShadCN UI
 - **Localization**: next-intl (en/ar, RTL)
 - **Email**: Nodemailer (SMTP) + react-email templates
-- **Admin**: Custom internal dashboard — protected auth (Phase 2, HMAC session at
-  `/en/admin`), dashboard UI (Phase 3), workflow integration (Phase 4); ERPNext bridge
-  decommissioned (Phase 5, file removed, live flows use the internal service). See
-  `PROJECT.md` §3.8–§3.9.
+- **Admin**: Custom internal management system (`src/lib/internal/`), HMAC session
+  auth at `/en/admin`, role-based permissions. No external ERP.
+- **Database**: MySQL/MariaDB via `mysql2` (`INTERNAL_DB=mysql`; schema in
+  `db/internal-schema.sql`), in-memory store when `INTERNAL_DB=memory`.
 
 ## Getting Started
 
@@ -38,12 +38,17 @@ The backend admin is being replaced by a custom internal dashboard + management 
     ADMIN_EMAIL_BOOKING=info@fortivaservice.com
     ADMIN_EMAIL_CONTACT=info@fortivaservice.com
     NEXT_PUBLIC_SITE_URL=https://fortivaservice.com
-    # Optional — ERPNext bridge (leave unset to run without ERPNext; emails still work):
-    # ERPNEXT_URL=https://erp.your-domain.com
-    # ERPNEXT_API_KEY=your-integration-user-api-key
-    # ERPNEXT_API_SECRET=your-integration-user-api-secret
-    # ERPNEXT_COMPANY=Fortiva Documents Clearing Services EST.
+    ADMIN_EMAIL=admin@fortivaservice.com
+    ADMIN_PASSWORD=choose-a-strong-password
+    ADMIN_SESSION_SECRET=long-random-string
+    INTERNAL_DB=mysql            # or "memory" for a throwaway store
+    MYSQL_HOST=127.0.0.1
+    MYSQL_PORT=3306
+    MYSQL_USER=root
+    MYSQL_PASSWORD=
+    MYSQL_DATABASE=fortiva
     ```
+    For MySQL, create the `fortiva` database and load `db/internal-schema.sql`.
 
 3. **Run the development server**:
    ```bash

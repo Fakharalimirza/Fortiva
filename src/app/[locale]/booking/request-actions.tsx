@@ -2,6 +2,7 @@
 'use server';
 
 import { z } from 'zod';
+import { after } from 'next/server';
 import { render } from '@react-email/render';
 import AdminServiceRequestEmail from '@/emails/admin-service-request';
 import CustomerRequestConfirmationEmail from '@/emails/customer-request-confirmation';
@@ -14,7 +15,8 @@ import * as React from 'react';
 const serviceRequestSchema = z.object({
   name: z.string().min(2),
   phone: z.string().min(9),
-  email: z.string().email(),
+  // Optional on the form: empty string or a valid address.
+  email: z.union([z.literal(''), z.string().trim().email()]).optional().default(''),
   service: z.string().min(1),
   serviceLabel: z.string().min(1),
   subService: z.string().optional().default(''),
@@ -63,54 +65,53 @@ export async function submitServiceRequest(
     return { success: false, error: 'Could not record your request. Please try again or contact us.' };
   }
 
-  // Emails are best-effort: the lead is already recorded above, so a dead
-  // mailbox must never lose the enquiry.
-  try {
-    const fromAddress = await resolveFromAddress();
-    const adminRecipients = await resolveAdminRecipients('BOOKING');
-    const transporter = await resolveTransporter();
+  // Emails are best-effort and run AFTER the response is sent, so the visitor
+  // never waits on SMTP (a dead mailbox used to add 5–7 s to every submit).
+  // The lead is already recorded above, so a mail failure loses nothing.
+  after(async () => {
+    try {
+      const fromAddress = await resolveFromAddress();
+      const adminRecipients = await resolveAdminRecipients('BOOKING');
+      const transporter = await resolveTransporter();
 
-    if (adminRecipients.length > 0) {
-      try {
-        const adminHtml = await render(
-          React.createElement(AdminServiceRequestEmail, { data: requestData })
-        );
-        await transporter.sendMail({
-          from: fromAddress,
-          to: adminRecipients,
-          subject: `New lead: ${requestData.serviceLabel}`,
-          html: adminHtml,
-          replyTo: requestData.email || undefined,
-        });
-      } catch (emailError) {
-        console.error('Admin notification email failed (non-fatal):', emailError);
+      if (adminRecipients.length > 0) {
+        try {
+          const adminHtml = await render(
+            React.createElement(AdminServiceRequestEmail, { data: requestData })
+          );
+          await transporter.sendMail({
+            from: fromAddress,
+            to: adminRecipients,
+            subject: `New lead: ${requestData.serviceLabel}`,
+            html: adminHtml,
+            replyTo: requestData.email || undefined,
+          });
+        } catch (emailError) {
+          console.error('Admin notification email failed (non-fatal):', emailError);
+        }
+      } else {
+        console.error('No admin recipient configured (non-fatal; lead recorded).');
       }
-    } else {
-      console.error('No admin recipient configured (non-fatal; lead recorded).');
-    }
 
-    if (requestData.email) {
-      try {
-        const customerHtml = await render(
-          React.createElement(CustomerRequestConfirmationEmail, { data: requestData })
-        );
-        await transporter.sendMail({
-          from: fromAddress,
-          to: requestData.email,
-          subject: 'We received your request — Fortiva',
-          html: customerHtml,
-        });
-      } catch (emailError) {
-        console.error('Customer confirmation email failed (non-fatal):', emailError);
+      if (requestData.email) {
+        try {
+          const customerHtml = await render(
+            React.createElement(CustomerRequestConfirmationEmail, { data: requestData })
+          );
+          await transporter.sendMail({
+            from: fromAddress,
+            to: requestData.email,
+            subject: 'We received your request — Fortiva',
+            html: customerHtml,
+          });
+        } catch (emailError) {
+          console.error('Customer confirmation email failed (non-fatal):', emailError);
+        }
       }
+    } catch (error) {
+      console.error('Mail stage failed after lead recorded (non-fatal):', error);
     }
+  });
 
-    return { success: true, reference: null };
-  } catch (error) {
-    console.error('Error in submitServiceRequest:', error);
-    // The lead was recorded — report success rather than losing the enquiry
-    // to a mail failure.
-    console.error('Mail stage failed after lead recorded (non-fatal):', error);
-    return { success: true, reference: null };
-  }
+  return { success: true, reference: null };
 }

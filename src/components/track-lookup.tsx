@@ -236,7 +236,9 @@ export default function TrackLookup() {
           <Card className="bg-white dark:bg-card border-border shadow-md overflow-hidden">
             <CardContent className="p-6 md:p-8">
               <div className="text-center mb-6">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{result.name}</p>
+                {details?.name && (
+                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{details.name}</p>
+                )}
                 <h3 className="text-xl font-bold font-headline mt-1">{result.subject}</h3>
                 <p className="text-sm text-muted-foreground mt-1">
                   {t('updatedOn')}: {new Date(result.modified).toLocaleDateString()}
@@ -268,7 +270,7 @@ export default function TrackLookup() {
                         )}
                       </div>
                       <div className="pb-6">
-                        <p className={`font-semibold ${current ? 'text-emerald-900 dark:text-primary' : done ? '' : 'text-muted-foreground'}`}>
+                        <p className={`font-semibold ${current ? 'text-primary' : done ? '' : 'text-muted-foreground'}`}>
                           {t(`stages.${STAGE_KEYS[i]}`)}
                         </p>
                         {current && (

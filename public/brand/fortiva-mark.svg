@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 140" width="128" height="140" role="img" aria-label="Fortiva">
+  <title>Fortiva</title>
+  <defs>
+    <linearGradient id="fm-gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#8C6A2B"/>
+      <stop offset="0.28" stop-color="#E9CD86"/>
+      <stop offset="0.5" stop-color="#B8903F"/>
+      <stop offset="0.72" stop-color="#F4E1A6"/>
+      <stop offset="1" stop-color="#A47B33"/>
+    </linearGradient>
+    <linearGradient id="fm-goldtext" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E7C97F"/>
+      <stop offset="0.5" stop-color="#C79E4C"/>
+      <stop offset="1" stop-color="#9C7430"/>
+    </linearGradient>
+    <linearGradient id="fm-navybg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16294D"/>
+      <stop offset="1" stop-color="#0B1830"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 0)">
+  <g class="fortiva-mark">
+    <!-- navy back layer: stem + top bar -->
+    <path fill="#0F1F3D" d="M10 134 L10 36 C10 18 22 6 42 6 L118 6 L102 26 C96 32 90 34 80 34 L54 36 C42 37 36 46 34 58 C30 84 24 112 10 134 Z"/>
+    <!-- gold sweep: stem rising into the top bar -->
+    <path fill="url(#fm-gold)" d="M10 134 C22 112 26 86 32 62 C40 32 58 16 90 12 L118 6 C110 22 100 32 80 36 C60 40 50 52 45 72 C39 96 30 118 10 134 Z"/>
+    <!-- navy shadow under the middle arm -->
+    <path fill="#0F1F3D" d="M38 102 C48 80 60 70 82 66 L104 62 C98 76 88 84 70 88 C56 91 46 96 38 102 Z" transform="translate(-3 5)"/>
+    <!-- gold middle arm -->
+    <path fill="url(#fm-gold)" d="M40 98 C50 78 62 68 84 64 L106 60 C100 74 90 82 72 86 C58 89 48 92 40 98 Z"/>
+  </g></g>
+</svg>

@@ -22,18 +22,25 @@ import { submitServiceRequest } from '@/app/[locale]/booking/request-actions';
 
 // Fortiva service-request flow. The legacy home-visit booking form
 // (booking-form.tsx) is preserved untouched for the cleaning business.
-const requestSchema = z.object({
-  name: z.string().min(2),
-  phone: z.string().min(9),
-  email: z.string().email(),
-  service: z.string().min(1),
-  subService: z.string().optional().default(''),
-  contactMethod: z.enum(['call', 'whatsapp', 'email']),
-  message: z.string().min(10),
-  consent: z.boolean().refine((v) => v === true),
-});
+type ValidationMessages = Record<'name' | 'phone' | 'email' | 'service' | 'message' | 'consent', string>;
 
-type RequestFormValues = z.infer<typeof requestSchema>;
+// Built per render so every error is shown in the visitor's language
+// (zod's built-in messages are English-only).
+function buildRequestSchema(m: ValidationMessages) {
+  return z.object({
+    name: z.string().trim().min(2, m.name),
+    phone: z.string().trim().min(9, m.phone),
+    // Optional: empty string allowed, otherwise must be a valid address.
+    email: z.union([z.literal(''), z.string().trim().email(m.email)]),
+    service: z.string().min(1, m.service),
+    subService: z.string().optional().default(''),
+    contactMethod: z.enum(['call', 'whatsapp', 'email']),
+    message: z.string().trim().min(10, m.message),
+    consent: z.boolean().refine((v) => v === true, m.consent),
+  });
+}
+
+type RequestFormValues = z.infer<ReturnType<typeof buildRequestSchema>>;
 
 export default function ServiceRequestForm() {
   const searchParams = useSearchParams();
@@ -51,6 +58,19 @@ export default function ServiceRequestForm() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [reference, setReference] = React.useState<string | null | undefined>(undefined);
   const [copied, setCopied] = React.useState(false);
+
+  const requestSchema = React.useMemo(
+    () =>
+      buildRequestSchema({
+        name: t('validation.name'),
+        phone: t('validation.phone'),
+        email: t('validation.email'),
+        service: t('validation.service'),
+        message: t('validation.message'),
+        consent: t('validation.consent'),
+      }),
+    [t],
+  );
 
   const form = useForm<RequestFormValues>({
     resolver: zodResolver(requestSchema),
@@ -140,12 +160,18 @@ export default function ServiceRequestForm() {
       <CardContent className="p-6 md:p-8">
         {reference !== undefined ? (
           <div className="flex flex-col items-center text-center py-6 space-y-5">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-emerald-800 dark:text-primary border border-primary/25">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary border border-primary/25">
               <CheckCircle2 className="h-8 w-8" />
             </span>
             <div>
-              <h3 className="text-xl font-bold font-headline">{t('referenceTitle')}</h3>
-              <p className="text-muted-foreground mt-1 max-w-sm">{t('referenceDesc')}</p>
+              {/* Bookings land as CRM leads (no reference yet); the reference is
+                  issued when staff convert the lead into a service request. */}
+              <h3 className="text-xl font-bold font-headline">
+                {reference ? t('referenceTitle') : t('receivedTitle')}
+              </h3>
+              <p className="text-muted-foreground mt-1 max-w-sm">
+                {reference ? t('referenceDesc') : t('receivedDesc')}
+              </p>
             </div>
             {reference && (
               <div className="flex items-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-primary/[0.06] px-5 py-3">

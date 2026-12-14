@@ -9,7 +9,7 @@ type AdminApiCustomersRouteContext = {
 
 export async function GET(
   _request: Request,
-  context: AdminApiCustomersRouteContext,
+  _context: AdminApiCustomersRouteContext,
 ) {
   const session = await getAdminSession();
   if (!session) {

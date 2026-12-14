@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
+import { requirePermissionForAction } from '@/lib/internal/auth';
 import {
   convertQuotationToInvoice,
   createInvoice,

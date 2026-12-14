@@ -27,7 +27,7 @@ export default function AdminServiceRequestEmail({ data }: AdminServiceRequestEm
         <Body className="bg-gray-100 my-auto mx-auto font-sans">
           <Container className="border border-solid border-gray-200 rounded my-10 mx-auto p-8 w-full max-w-2xl bg-white shadow-sm">
             <Section className="mt-4 text-center">
-              <Text className="text-2xl font-bold m-0" style={{ color: '#047857', letterSpacing: '4px' }}>
+              <Text className="text-2xl font-bold m-0" style={{ color: '#0F1F3D', letterSpacing: '4px' }}>
                 FORTIVA
               </Text>
               <Text className="text-gray-500 text-xs m-0">Documents Clearing Services</Text>

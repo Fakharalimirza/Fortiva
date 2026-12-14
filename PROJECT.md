@@ -1,8 +1,8 @@
 # Fortiva Website — Project Record
 
 > Living document. Updated: 2026-10-10. Covers the public website, its visual
-> system, and the ERPNext admin side — what exists, what was done and when,
-> and what comes next.
+> system, and the internal admin/management system — what exists, what was
+> done and when, and what comes next. ERPNext was fully removed 2026-12-14.
 
 ---
 
@@ -14,8 +14,8 @@
 | **Public site** | Next.js 15.3.8 (App Router, `src/app/[locale]`), React 18, TypeScript 5, Tailwind 3.4 + ShadCN, `next-intl` (en/ar, RTL), `next-themes`, `framer-motion`, `lenis`, `canvas-confetti`, `zod`/`react-hook-form`, `nodemailer` + `@react-email` |
 | **Site hosting** | cPanel/Passenger (`server.js`, `.cpanel.yml`, GitHub Actions `deploy.yml` + `build-check.yml`) |
 | **Local dev** | `npm run dev` → `http://localhost:9002` (`/en`, `/ar`); dummy SMTP in `.env.local` (`smtp.hostinger.com`, dummy password) |
-| **Admin side** | Custom internal admin (Phase 1 internal service + Phase 2 protected auth, `/en/admin`; Phase 3 dashboard UI, Phase 4 workflow integration done) — ERPNext v16.37.0 bridge decommissioned Phase 5 (file removed, live flows use internal service). |
-| **Node** | 20.x pinned (`engines`), dev machine runs v24 (EBADENGINE warnings are harmless) |
+| **Admin side** | Custom internal management system at `/en/admin` (`src/lib/internal/`, MySQL/MariaDB): CRM leads, customers, service requests, billing, reviews, settings, users & roles. No external ERP. |
+| **Node** | `engines` `>=20` — cPanel + CI run Node 20, Vercel picks the latest LTS |
 
 ### Key routes (public)
 - `/en`, `/ar` — home (hero, trust strip, services, why-us, testimonials, CTA)
@@ -25,12 +25,11 @@
 - `/en/contact` — methods-first grid + form + visit/hours/map + WhatsApp band
 - `/en/about`, `/en/privacy-policy`, `/en/terms-and-conditions`
 
-### Data flow (no public DB)
-Service-request submit → server action validates (zod) → ERPNext bridge FIRST (`src/lib/erpnext.ts`: upsert Customer by phone → create Issue at `Received` → returns `ISS-…` reference) → best-effort SMTP emails (`src/lib/mailer.ts`) to admins + customer confirmation (failures logged, never fatal).
-Contact submit → creates ERPNext Lead (+ message as Comment) → best-effort admin email. Without `ERPNEXT_*` env the site still works (bridge skipped, emails only).
+### Data flow
+Service-request submit → server action validates (zod) → CRM Lead (source `booking`, `src/lib/internal/service.ts` `createLead`) → best-effort SMTP emails (`src/lib/mailer.ts`) to admins + customer (failures logged, never fatal). Staff convert the lead in Admin → Leads → customer + service request at stage `Received` with an `ISS-…` reference (Phase 13).
+Contact submit → internal Lead (source `website`) → best-effort admin email.
+Track → reference lookup; comments/uploads unlock with the phone's last 4 digits.
 Legacy home-visit booking flow (`booking-form.tsx`, `booking/actions.tsx`) is preserved untouched — not wired to the live `/booking` page.
-
-- **Target state (Phase 3+):** booking/contact/tracking submissions will run against the internal service (`src/lib/internal/service.ts`, in-memory now → XAMPP MySQL later) instead of the ERPNext bridge; admin reads will go through protected `/en/admin/api/*` routes. ERPNext bridge decommission planned Phase 5.
 
 ---
 
@@ -66,36 +65,6 @@ Split premium hero (breadcrumbs, image card with icon badge, sticky booking card
 ### 3.6 Contact redesign (methods-first grid)
 Centered hero + response promise, 3 large method tap cards, form (subject chips, compact 44px/96→150px fields, confetti + inline sent state) beside visit/hours/map stack, WhatsApp band. Deduplicated repeated phone/email rows; fixed card-height saga by compacting form + content-filled columns. New keys: `eyebrow, responsePromise, quickCall/WhatsApp/Email, subjects*, getDirections, sent*, officeHours`.
 
-### 3.7 ERPNext admin (local, Docker)
-- Enabled WSL2 + installed Docker Desktop 4.93.0 (engine 29.8.1) on the Windows dev machine.
-- `C:\erpnext` = official `frappe_docker` (**v16.37.0** chosen over v15 — current stable; compose files match it). Used all-in-one `pwd.yml` after root `compose.yaml` proved to need external DB/Redis.
-- Site `frontend` @ `http://localhost:8080`. Global default company → Fortiva Documents Clearing Services EST. (renamed from wizard placeholder; demo company purged along with all demo/test transactions).
-- UAE VAT 5% template verified; Items `DOC-CLEAR, DOC-COPY, MAP-COPY, TRANSLATE, TYPING, ATTEST`; users below (Support Team role required for Issue access — Sales/Projects alone get "No permission for Issue").
-- **E2E proven (pre-rebrand):** Customer → Issue → invoice (500+25 VAT=525) → payment → Paid. (Lessons: REST invoices need explicit tax rows + explicit `company`; REST-created docs need ledger-entry cleanup before delete: GL + Payment Ledger + Stock Ledger entries.)
-- Wizard module picks: **Accounting + Project Management** (Stock later, never Manufacturing).
-
-#### Local credentials (DEV ONLY — rotate before any shared/prod use)
-> **2026-12-08 update:** ERPNext is being replaced by a custom internal dashboard + management system (protected routes). Phase 1 (internal domain model + service layer in `src/lib/internal/`) and Phase 2 (protected admin auth at `/en/admin`, login `/en/admin/login`) are done. ERPNext bridge decommission moves to Phase 5 of the new plan. New internal admin credentials: `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_SESSION_SECRET` (added to `.env.example` + `.env.local`; dev admin: `admin@fortivaservice.com` / `FortivaAdmin@2026`).
-
-| System | User | Password | Notes |
-|---|---|---|---|
-| ERPNext admin | `Administrator` | `admin` | change after login; setup only, not daily ops |
-| Dispatcher | `dispatcher@fortivaservice.com` | `Dispatch@2026` | Sales + Projects + Support Team, locked to Fortiva co |
-| Technician | `tech@fortivaservice.com` | `Tech@2026` | Projects + Support Team, locked to Fortiva co |
-| Website bridge | `website@fortivaservice.com` | (API key in `.env.local`) | Sales User + Support Team |
-| MariaDB root | `root` | (see `C:\erpnext\.env` `DB_PASSWORD`) | local dev only |
-
-#### ERPNext chtailwind-clisheet
-```powershell
-$env:Path += ";C:\Program Files\Docker\Docker\resources\bin"
-cd C:\erpnext
-docker compose --project-name erpnext -f pwd.yml stop    # stop
-docker compose --project-name erpnext -f pwd.yml start   # start
-docker compose --project-name erpnext -f pwd.yml down -v # ⚠️ DESTROYS all ERPNext data
-```
-
----
-
 ### 3.8 Internal management system — Phase 1 + Phase 2 (2026-12-08)
 
 - **Objective:** replace ERPNext with a custom internal dashboard + management system with protected routes.
@@ -117,33 +86,17 @@ docker compose --project-name erpnext -f pwd.yml down -v # ⚠️ DESTROYS all E
 ## 4. Known issues / quirks
 - `tsc` reports one pre-existing error: `src/navigation.ts:7` (`pathnames` missing) — suppressed at build via `ignoreBuildErrors` in `next.config.ts`. Do not “fix” without testing `next-intl` routing.
 - Dev machine Node v24 vs pinned 20.x → EBADENGINE warnings; harmless.
-- REST-created Sales Invoices must include explicit `company` + `taxes[]` rows (template alone computes 0 via API). Manual for now — customer VAT invoices are created from Issues by hand.
-- `.env.local` holds a real local ERPNext API key/secret (gitignored, dev-only). Rotate before any shared/prod use; prod uses cPanel env vars, never this file.
+- `.env.local` is gitignored and dev-only; prod uses cPanel env vars, never this file.
 
 ---
 
 ## 5. Future work (roadmap)
 
-### Done (was roadmap, shipped 2026-10-06 — see §8)
-- ~~Booking → ERPNext bridge~~ — `submitServiceRequest` creates Customer + Issue (+prefilled sub-service), `submitContactForm` creates Lead; ERP-first, email best-effort.
-- ~~Fortiva rebrand~~ — see §6 (name/domain/contact/services/emails/SEO, `src/lib/site.ts`).
-
-### Next (highest value)
-1. **Company polish + real staff** — replace placeholder users/records with real team + emails; set proper roles (Dispatcher/Accountant/Owner); set per-user default company in UI (Session Defaults); rename test-named items if desired.
-2. **VPS ERPNext URL for prod bridge** — point prod `ERPNEXT_URL/KEY/SECRET` at hosted ERPNext; verify tracking + lead creation from prod.
-
-### Phase 6 — Verification and rollout (2026-12-09, in progress)
-- ✅ Final verification passed: `tsc` clean (1 pre-existing nav error, build-suppressed); `next build` compiled successfully; runtime smoke tests passed; unauth protection re-verified post-restart: 307 → login OK.
-- ✅ Internal store wired to XAMPP MySQL: `src/lib/internal/repository.ts` (MySQL impl via `mysql2` + in-memory fallback; `INTERNAL_DB=mysql`); schema `db/internal-schema.sql` (DB `fortiva`); verified insert→API-read round-trip.
-- ⬜ Rollout prep: set production env vars (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, internal DB vars) via cPanel; keep SMTP + admin recipients.
-- ⬜ Next after Phase 6: production rollout + final hardening (dev admin credentials change before real use; optional Arabic translation of plan).
-
-### Later
-3. **VPS (mail + ERPNext)** — one box: Mailcow/Mailu (ports 25/587, PTR/reverse-DNS for deliverability) + ERPNext single-server (Traefik, MariaDB-shared compose). Spec before buying.
-4. **Customer portal + payment links**, WhatsApp notifications (provider per-message cost).
-5. **Stock module** enablement if spare-parts tracking is wanted.
-6. **Slim custom `/admin` in Next.js** — promoted from “not before” to the **active initiative**. Phase 1 + Phase 2 shipped (internal service + protected auth); Phase 3+ = dashboard UI, website workflow integration, ERPNext decommission (Phase 5), verification/rollout. **(Phase 5 now done — ERPNext decommissioned.)**
-7. **Backups** — ERPNext volumes (`db-data`, `sites`) + bench backup schedule before VPS move.
+### Next
+1. **Production rollout** — cPanel env vars (`ADMIN_*`, `INTERNAL_DB=mysql`, `MYSQL_*`, `INTERNAL_UPLOAD_DIR`, SMTP), import `db/internal-schema.sql`, rotate dev admin credentials.
+2. **Real mailbox** — create `website-form@` / `info@` at Hostinger so emails deliver.
+3. **Backups** — nightly DB dump + uploads folder, stored off-box.
+4. **Later** — customer portal + payment links, WhatsApp notifications.
 
 ---
 
@@ -165,19 +118,10 @@ docker compose --project-name erpnext -f pwd.yml down -v # ⚠️ DESTROYS all E
 - Forms (live): `src/components/service-request-form.tsx`, `src/app/[locale]/booking/{page.tsx,request-actions.tsx}`, `src/app/[locale]/contact/{page.tsx,actions.tsx}`, `src/app/[locale]/track/page.tsx`
 - Forms (legacy, preserved untouched): `src/components/booking-form.tsx`, `src/app/[locale]/booking/actions.tsx`
 - Mail: `src/lib/mailer.ts`, `src/emails/{admin-service-request,customer-request-confirmation,admin-contact-notice}.tsx`, legacy `admin-booking-notice.tsx` + `customer-confirmation.tsx`, `.env.example` (+ local `.env.local`, gitignored)
-- ERP bridge: `src/lib/erpnext.ts` (`isErpConfigured`, Customer upsert, Issue/Lead create, `getIssueTracking`)
+- Internal system: `src/lib/internal/*` (service, billing, users/RBAC, repository), schema `db/internal-schema.sql` + `db/migrations/*`, admin UI `src/app/[locale]/admin/**` + `src/components/admin/*`
 - Deploy: `server.js`, `.cpanel.yml`, `.htaccess`, `.github/workflows/{deploy,build-check}.yml`, `DEPLOY_CPANEL.md`
-- Admin: `C:\erpnext` (frappe_docker, `pwd.yml` project `erpnext`), `.env` (DB password)
 
-## 8. Group ERP + website bridge + customer tracking (2026-10-06)
-- **Group:** `Fortiva Group` (is_group) → child `Fortiva Documents Clearing Services EST.` (renamed from `abc`, abbr kept `A`). Demo `abc (Demo)` + all demo/test transactions purged (invoices, payments, orders, customers, items, ledgers); demo SKU items disabled, not deleted (linked Repost Valuation docs).
-- **Access model:** dispatcher/tech locked to Fortiva co via User Permissions; shared accountant = Accounts Manager unrestricted; admins = System Manager. Per-user default company to be set in UI (Session Defaults).
-- **Items:** `DOC-CLEAR, DOC-COPY, MAP-COPY, TRANSLATE, TYPING, ATTEST` (Services group, income account wired).
-- **Workflow:** `transaction_stage` custom field on Issue + 6 Workflow States + active `Document Clearing` workflow (Received → In Preparation → Submitted to Authority → Attestation in Progress → Ready for Collection → Delivered; Sales/Projects User transitions, tested as dispatcher).
-- **Integration user:** `website@fortivaservice.com` (Sales User + Support Team — Support Team role is required for Issue access); API key/secret in `.env.local` (`ERPNEXT_URL/KEY/SECRET/COMPANY`).
-- **Bridge:** `src/lib/erpnext.ts` (token auth, null-safe when env missing) — `submitServiceRequest` upserts Customer by phone → creates Issue at `Received` → returns `ISS-…` reference. E2E proven incl. all 6 stage transitions.
-- **Tracking portal:** `/[locale]/track` (nav + footer links, EN+AR) — reference lookup returns service/stage/date only; 6-stage timeline UI. Form success card shows copyable reference + track link (no more auto-redirect).
-- **Pending:** real staff accounts (structure ready), per-user default company in UI, company rename of test-named items if desired, VPS ERPNext URL for prod bridge, customer VAT invoices from Issues (manual for now).
-- **SMTP status:** `mail.fortivaservice.com` does not exist (ENOTFOUND) — DNS shows mail hosted at Hostinger (`mx1/mx2.hostinger.com`). `.env.example` points at `smtp.hostinger.com` pending a real mailbox; `.env.local` fixed 2026-10-10 to the same host (dummy password). Until a real mailbox exists: submissions **succeed regardless** — ERP bridge runs first, all emails are best-effort (logged, never fatal). Proven live with broken SMTP: `{"success":true,"reference":"ISS-2026-00001"}`.
-- **Next 15 async params:** all routes migrated (`layout`, `about`, `booking`, `track`, `services/[slug]`, `privacy-policy`) — console clean.
-- **Favicon:** old `favicon.ico` was a misnamed PNG (crashed icon pipeline); replaced with `src/app/icon.svg` + explicit metadata icons + `src/app/favicon.ico/route.ts` handler (bare `/favicon.ico` fell through to `[locale]` and 500'd).
+## 8. Operational notes
+- **SMTP:** `mail.fortivaservice.com` does not exist (ENOTFOUND) — mail is hosted at Hostinger (`mx1/mx2.hostinger.com`), SMTP = `smtp.hostinger.com:465` SSL. Until a real mailbox exists, submissions still succeed: data is saved first, all emails are best-effort (logged, never fatal).
+- **Next 15 async params:** all routes migrated — console clean.
+- **Favicon:** old `favicon.ico` was a misnamed PNG; replaced with `src/app/icon.svg` + explicit metadata icons.

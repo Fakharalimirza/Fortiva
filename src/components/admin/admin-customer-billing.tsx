@@ -13,7 +13,7 @@ import {
   saveCustomerBillingProfileAction,
 } from '@/app/[locale]/admin/(panel)/billing/actions';
 import { AdminBillingStatusBadge, BILLING_IDLE } from './admin-billing-shared';
-import { formatAed } from './admin-utils';
+import { billingMessageKey, formatAed } from './admin-utils';
 
 type CustomerBilling = {
   id: string;
@@ -158,7 +158,7 @@ export function AdminCustomerBilling({
             )}
             {state.status === 'error' && (
               <span className="text-sm text-destructive">
-                {t.has(`messages.${state.reason}`) ? t(`messages.${state.reason}` as 'messages.created') : t('messages.failed')}
+                {t.has(billingMessageKey(state.reason)) ? t(billingMessageKey(state.reason) as 'messages.created') : t('messages.failed')}
               </span>
             )}
           </div>

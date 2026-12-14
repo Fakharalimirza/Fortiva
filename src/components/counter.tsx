@@ -37,7 +37,7 @@ export function TrustStrip() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {items.map((it, i) => (
             <motion.div key={it.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
-              <div className="text-2xl md:text-3xl font-bold font-headline text-emerald-900 dark:text-primary">
+              <div className="text-2xl md:text-3xl font-bold font-headline text-primary">
                 <Counter value={it.n} suffix={it.s} />
               </div>
               <div className="text-sm text-muted-foreground">{it.label}</div>

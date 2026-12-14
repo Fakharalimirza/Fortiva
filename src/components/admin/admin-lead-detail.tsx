@@ -1,8 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Loader2, Lock, MailQuestion, StickyNote } from 'lucide-react';
 import { Button } from '@/components/ui/button';

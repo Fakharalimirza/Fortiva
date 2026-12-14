@@ -12,12 +12,12 @@ export default function LenisProvider() {
     if (admin) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones/tablets already scroll smoothly natively; hijacking touch scroll costs CPU on every frame.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const lenis = new Lenis({
       duration: 1.05,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      syncTouch: true,
-      touchMultiplier: 1.6,
     } as any);
     let raf = 0;
     const loop = (time: number) => { lenis.raf(time); raf = requestAnimationFrame(loop); };

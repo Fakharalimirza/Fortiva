@@ -29,7 +29,7 @@ export default function ServicesPage() {
             <TiltCard className="h-full">
               <Card className="flex flex-col text-center glow-border bg-white dark:bg-card h-full overflow-hidden shadow-sm">
                 <CardHeader>
-                  <motion.div className="mx-auto bg-primary/15 text-emerald-900 dark:bg-primary/10 dark:text-primary border border-primary/20 rounded-full p-4 w-fit mb-4" animate={{ y: [0, -4, 0] }} transition={{ duration: 3, repeat: Infinity }}>
+                  <motion.div className="mx-auto bg-primary/15 text-primary dark:bg-primary/10 dark:text-primary border border-primary/20 rounded-full p-4 w-fit mb-4" animate={{ y: [0, -4, 0] }} transition={{ duration: 3, repeat: Infinity }}>
                     <service.icon className="w-10 h-10" />
                   </motion.div>
                   <CardTitle className="font-headline text-2xl">{tServices(service.titleKey)}</CardTitle>

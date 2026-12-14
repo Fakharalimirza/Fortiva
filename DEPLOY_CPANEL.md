@@ -13,7 +13,7 @@
 ## 1. Repo Layout Relevant to Deploy
 
 * `server.js:1` — Passenger entry point (`node server.js`) that runs Next on the `PORT` injected by cPanel.
-* `package.json` — `start` → `node server.js`, pinned `engines.node 20.x`.
+* `package.json` — `start` → `node server.js`, `engines.node >=20` (cPanel runs Node 20).
 * `.cpanel.yml:1` — Git VC deployment tasks: `npm ci` → `npm run build` → `touch tmp/restart.txt`.
 * `.htaccess` — Passenger paths (`/home/<user>/fortivaservice`) + env placeholders (set real secrets in cPanel UI, never commit them).
 
@@ -58,14 +58,24 @@ SMTP_PASS=(Hostinger mailbox password)
 EMAIL_FROM_ADDRESS=Fortiva Website <website-form@fortivaservice.com>
 ADMIN_EMAIL_BOOKING=info@fortivaservice.com
 ADMIN_EMAIL_CONTACT=info@fortivaservice.com
-ERPNEXT_URL=https://erp.your-domain.com
-ERPNEXT_API_KEY=(integration user key)
-ERPNEXT_API_SECRET=(integration user secret)
-ERPNEXT_COMPANY=Fortiva Documents Clearing Services EST.
+ADMIN_EMAIL=(bootstrap super-admin email)
+ADMIN_PASSWORD=(strong password — forced change on first login)
+ADMIN_SESSION_SECRET=(long random string)
+INTERNAL_DB=mysql
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=(cPanel MySQL user)
+MYSQL_PASSWORD=(cPanel MySQL password)
+MYSQL_DATABASE=(cPanel database name)
+INTERNAL_UPLOAD_DIR=/home/<user>/fortiva-uploads
 ```
 
+> Create the database in cPanel > MySQL Databases and import `db/internal-schema.sql`
+> (phpMyAdmin) before the first start. Without `INTERNAL_DB=mysql` the app falls back
+> to an in-memory store and **loses all data on every restart**.
+>
 > Requires a real `website-form@fortivaservice.com` mailbox in Hostinger first —
-> without it, form emails fail (submissions still land in ERPNext by design).
+> without it, form emails fail (submissions are still saved in the database).
 
 ---
 
@@ -103,6 +113,7 @@ cPanel > **SSL/TLS Status** > select domain → **Run AutoSSL**, then **Domains 
 
 - [ ] `/en` + `/ar` load, language switcher + RTL work
 - [ ] `/en/services/*` (6 Fortiva services), `/en/track` loads
-- [ ] Service-request submit → success + tracking reference (emails need the mailbox; ERP record lands regardless)
-- [ ] Contact submit → success + Lead in ERPNext
+- [ ] Service-request submit → success + Lead (source `booking`) visible in `/en/admin/leads`; converting it creates an `ISS-…` request
+- [ ] Contact submit → success + Lead visible in `/en/admin/leads`
+- [ ] Admin login at `/en/admin/login` works and data survives an app restart (MySQL, not memory)
 - [ ] Health checks in `deploy.yml` pass on push

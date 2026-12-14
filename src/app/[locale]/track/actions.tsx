@@ -22,7 +22,10 @@ async function clientKey(): Promise<string> {
 export async function lookupTracking(reference: string) {
   const info = await getTracking(reference);
   if (!info) return { success: false as const };
-  return { success: true as const, info };
+  // References are sequential, so anyone can guess them: the reference-only
+  // view must not reveal who the customer is. The name is returned only by
+  // verifyTrackingAction (phone last-4 check).
+  return { success: true as const, info: { ...info, name: '' } };
 }
 
 export async function verifyTrackingAction(reference: string, phoneLast4: string) {

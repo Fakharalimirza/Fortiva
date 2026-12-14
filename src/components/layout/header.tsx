@@ -72,7 +72,7 @@ export default function Header({ pathname }: HeaderProps) {
         <div className="hidden md:flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
-           <Button asChild size="icon" className="bg-green-500 hover:bg-green-600 text-white hover:text-white/90 shadow-[0_4px_14px_rgba(34,197,94,0.35)]">
+           <Button asChild size="icon" className="lux-off bg-green-700 hover:bg-green-800 text-white hover:text-white/90 shadow-[0_4px_14px_rgba(21,128,61,0.35)]">
             <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={t('whatsApp')}>
               <svg
                 aria-hidden="true"
@@ -124,7 +124,7 @@ export default function Header({ pathname }: HeaderProps) {
                 ))}
               </nav>
                <div className="mt-auto flex flex-col gap-2 border-t pt-4">
-                  <Button asChild className="w-full bg-green-500 hover:bg-green-600 text-white" onClick={closeSheet}>
+                  <Button asChild className="lux-off w-full bg-green-700 hover:bg-green-800 text-white" onClick={closeSheet}>
                     <a href={settings.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2">
                       <svg
                         aria-hidden="true"

@@ -1,7 +1,7 @@
 # Fortiva Planning Instructions
 
 - Read `AI/context.md` and relevant code.
-- Current objective: replace ERPNext with an internal dashboard and management system with protected routes.
+- Current state: internal dashboard and management system is the only backend (ERPNext fully removed 2026-12-14).
 - Build phase-by-phase.
 
 ## Phases

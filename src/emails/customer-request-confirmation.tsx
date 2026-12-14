@@ -31,7 +31,7 @@ export default function CustomerRequestConfirmationEmail({ data }: CustomerReque
         <Body className="bg-gray-100 my-auto mx-auto font-sans">
           <Container className="border border-solid border-gray-200 rounded my-10 mx-auto p-8 w-full max-w-2xl bg-white shadow-sm">
             <Section className="mt-4 text-center">
-              <Text className="text-2xl font-bold m-0" style={{ color: '#047857', letterSpacing: '4px' }}>
+              <Text className="text-2xl font-bold m-0" style={{ color: '#0F1F3D', letterSpacing: '4px' }}>
                 FORTIVA
               </Text>
               <Text className="text-gray-500 text-xs m-0">Documents Clearing Services</Text>
@@ -55,7 +55,7 @@ export default function CustomerRequestConfirmationEmail({ data }: CustomerReque
             </Section>
 
             <Section className="text-center mt-8 mb-8">
-                <Button href={`${baseUrl}/contact`} className="rounded-md py-3 px-5 text-sm font-semibold no-underline text-center" style={{ backgroundColor: '#047857', color: '#ffffff' }}>
+                <Button href={`${baseUrl}/contact`} className="rounded-md py-3 px-5 text-sm font-semibold no-underline text-center" style={{ backgroundColor: '#0F1F3D', color: '#F3E3C3' }}>
                     Contact Us
                 </Button>
             </Section>

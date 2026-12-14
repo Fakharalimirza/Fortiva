@@ -3,59 +3,69 @@
 @tailwind utilities;
 
 @layer base {
+  /* Brand palette: "Midnight champagne" — logo navy + champagne gold.
+     Light = pearl background, navy ink, deep-gold accents.
+     Dark  = obsidian-navy background, champagne-gold primary. */
   :root {
-    --background: 215 20% 97%;
-    --foreground: 224 71% 4%;
+    --background: 43 38% 97%;          /* pearl  #FAF8F3 */
+    --foreground: 219 61% 15%;         /* navy   #0F1F3D */
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
+    --card-foreground: 219 61% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
-    --primary: 160 84% 28%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 215 16% 90%;
-    --secondary-foreground: 224 71% 4%;
-    --muted: 215 16% 90%;
-    --muted-foreground: 220 12% 38%;
-    --accent: 82 85% 36%;
+    --popover-foreground: 219 61% 15%;
+    --primary: 219 61% 15%;            /* navy buttons */
+    --primary-foreground: 40 63% 86%;  /* champagne text on navy */
+    --secondary: 39 45% 91%;           /* sand   #F1E9DA */
+    --secondary-foreground: 219 61% 15%;
+    --muted: 39 35% 92%;
+    --muted-foreground: 221 14% 41%;   /* slate  #5B6478 */
+    --accent: 36 52% 40%;              /* deep gold, readable on pearl */
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 215 16% 82%;
-    --input: 215 16% 82%;
-    --ring: 160 84% 28%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 39 25% 84%;
+    --input: 39 25% 84%;
+    --ring: 36 59% 52%;
     --radius: 0.75rem;
-    --chart-1: 160 84% 32%;
-    --chart-2: 82 85% 42%;
-    --chart-3: 200 90% 50%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --chart-1: 219 61% 25%;
+    --chart-2: 36 59% 55%;
+    --chart-3: 222 40% 50%;
+    --chart-4: 46 65% 52%;
+    --chart-5: 20 50% 60%;
+    /* glossy brand surfaces */
+    --lux-gold: linear-gradient(180deg, #F7E7CE 0%, #E2C08D 50%, #B98A4E 100%);
+    --lux-navy: linear-gradient(180deg, #1A2A4D 0%, #0B1120 100%);
+    --lux-text: linear-gradient(100deg, #0F1F3D 0%, #24375E 45%, #B98A4E 80%, #E2C08D 100%);
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
-    --card: 224 71% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 224 71% 4%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 160 73% 45%;
-    --primary-foreground: 224 71% 4%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 82 80% 55%;
-    --accent-foreground: 224 71% 4%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 25%;
-    --input: 217 33% 17%;
-    --ring: 160 73% 45%;
-    --chart-1: 160 73% 45%;
-    --chart-2: 82 80% 55%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --background: 222 48% 5%;          /* obsidian-navy #070B14 */
+    --foreground: 40 45% 94%;
+    --card: 222 43% 9%;                /* #0F1626 */
+    --card-foreground: 40 45% 94%;
+    --popover: 222 48% 6%;
+    --popover-foreground: 40 45% 94%;
+    --primary: 36 59% 72%;             /* champagne gold #E2C08D */
+    --primary-foreground: 222 48% 7%;
+    --secondary: 222 30% 15%;
+    --secondary-foreground: 40 45% 94%;
+    --muted: 222 30% 15%;
+    --muted-foreground: 219 17% 70%;   /* #A9B2C3 */
+    --accent: 40 63% 86%;              /* light champagne #F3E3C3 */
+    --accent-foreground: 222 48% 7%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 25% 20%;
+    --input: 222 30% 15%;
+    --ring: 36 59% 72%;
+    --chart-1: 36 59% 72%;
+    --chart-2: 40 63% 86%;
+    --chart-3: 222 40% 55%;
+    --chart-4: 46 65% 52%;
+    --chart-5: 20 50% 65%;
+    --lux-gold: linear-gradient(180deg, #F7E7CE 0%, #E2C08D 50%, #B98A4E 100%);
+    --lux-navy: linear-gradient(180deg, #1A2A4D 0%, #0B1120 100%);
+    --lux-text: linear-gradient(100deg, #FFFFFF 0%, #F3E3C3 30%, #E2C08D 55%, #D4AF37 75%, #F3E3C3 100%);
   }
 }
 
@@ -88,6 +98,16 @@
 
 @keyframes gradient-shift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+/* Lightweight, compositor-only effects (transform/opacity) — no JS, no repaint */
+@keyframes hero-in { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+@keyframes ken-burns { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+@keyframes pill-float { 0%,100%{transform:translate(0,0)} 50%{transform:translate(var(--fx,8px),-10px)} }
+.hero-in { animation: hero-in 0.6s ease-out both; }
+.ken-burns { animation: ken-burns 18s ease-in-out infinite; will-change: transform; }
+.pill-float { animation: pill-float var(--fd,6s) ease-in-out infinite; }
+.float-y { animation: float 3.2s ease-in-out infinite; }
+.marquee { animation: ticker-scroll 22s linear infinite; }
+.marquee.is-paused { animation-play-state: paused; }
 @keyframes text-sheen { 0%{background-position:-200% center} 100%{background-position:200% center} }
 @keyframes ticker-scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
 @keyframes pulse-ring { 0%{transform:scale(1);opacity:0.55} 100%{transform:scale(1.35);opacity:0} }
@@ -114,7 +134,7 @@
         transition: box-shadow 0.3s ease-in-out, transform 0.3s ease;
     }
     .glow-border:hover {
-        box-shadow: 0 12px 32px hsl(160 84% 28% / 0.18), 0 0 0 1px hsl(var(--primary) / 0.35);
+        box-shadow: 0 12px 32px hsl(var(--primary) / 0.16), 0 0 0 1px hsl(var(--ring) / 0.45);
     }
     .dark .glow-border {
         box-shadow: 0 0 0 1px hsl(var(--primary) / 0.18);
@@ -128,13 +148,13 @@
     .dark .shimmer::after { background: linear-gradient(110deg, transparent 30%, hsl(var(--primary)/0.22) 50%, transparent 70%); }
     /* Continuous light sweep across hero headline — visible over the dark hero overlay in both themes */
     .text-sheen {
-        background: linear-gradient(110deg, #ffffff 30%, hsl(160 84% 72%) 45%, #ffffff 60%);
+        background: linear-gradient(110deg, #ffffff 30%, #F3E3C3 42%, #E2C08D 47%, #ffffff 60%);
         background-size: 200% auto;
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
         -webkit-text-fill-color: transparent;
-        animation: text-sheen 3.2s linear infinite;
+        animation: text-sheen 3.2s linear 3; /* a few sweeps, then rest (repainting text forever is costly) */
     }
     /* Pulsing CTA glow ring */
     .pulse-ring::before {
@@ -150,7 +170,7 @@
     .type-caret::after {
         content: "▍";
         margin-inline-start: 2px;
-        color: hsl(var(--accent));
+        color: #E2C08D;
         animation: caret-blink 1s step-end infinite;
     }
     /* Services ticker band under the hero */
@@ -158,10 +178,39 @@
         animation: ticker-scroll 26s linear infinite;
     }
     .ticker-track:hover { animation-play-state: paused; }
-    [dir="rtl"] .ticker-track { animation-direction: reverse; }
+    [dir="rtl"] .ticker-track, [dir="rtl"] .marquee { animation-direction: reverse; }
 }
 @media (prefers-reduced-motion: reduce) {
     .text-sheen, .ticker-track, .pulse-ring::before, .type-caret::after { animation: none !important; }
 }
 
 
+
+/* Glossy brand finish (Midnight champagne) */
+@layer components {
+    .btn-lux:not(.lux-off) {
+        background-image: var(--lux-navy);
+        box-shadow: inset 0 0 0 1px hsl(36 59% 52% / 0.55), inset 0 1px 0 hsl(0 0% 100% / 0.12), 0 6px 18px hsl(219 61% 15% / 0.22);
+    }
+    .dark .btn-lux:not(.lux-off) {
+        background-image: var(--lux-gold);
+        box-shadow: inset 0 0 0 1px hsl(0 0% 100% / 0.3), inset 0 1px 0 hsl(0 0% 100% / 0.45), 0 6px 20px hsl(36 59% 60% / 0.3);
+    }
+    .text-lux {
+        background-image: var(--lux-text);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        text-shadow: none !important;
+    }
+}
+
+/* Cursor spotlight glow (see components/spotlight.tsx) — theme-aware, moved by transform only */
+.spotlight { background: radial-gradient(closest-side, hsl(36 59% 52% / 0.14), hsl(219 61% 30% / 0.06) 55%, transparent 100%); }
+.dark .spotlight { background: radial-gradient(closest-side, hsl(var(--primary) / 0.10), transparent 100%); }
+
+/* Scroll reveal (components/reveal-observer.tsx). Hidden only once JS is running. */
+.js-reveal .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease-out, transform .55s ease-out; }
+.js-reveal .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js-reveal .reveal { opacity: 1; transform: none; transition: none; } }

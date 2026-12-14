@@ -9,9 +9,8 @@ Fortiva is a localized (English/Arabic) website for Fortiva Conveniencer Documen
 - TypeScript 5
 - Tailwind CSS + ShadCN UI
 - next-intl for English/Arabic
-- Custom internal admin dashboard/management system (Phases 1–9 complete; replacing ERPNext)
+- Custom internal admin dashboard/management system (Phases 1–14 complete). No external ERP.
 - DB: XAMPP MySQL (`C:\xampp\mysql`) backing for internal store via `src/lib/internal/repository.ts` (MySQL when `INTERNAL_DB=mysql`; in-memory Maps default)
-- ERPNext v16 bridge — DECOMMISSIONED Phase 5 (file removed; live flows use internal service)
 
 ## Commands
 - `npm run dev` → http://localhost:9002
@@ -37,13 +36,12 @@ Fortiva is a localized (English/Arabic) website for Fortiva Conveniencer Documen
 - Internal auth: `src/lib/internal/auth.ts` (session cookie `fortiva_admin_session`, 8h TTL, HMAC token via `auth-token.ts`, Web Crypto HMAC-SHA256), `requireAdmin()`
 - Admin env: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`
 - Internal service: `src/lib/internal/{types,auth-token,auth,repository,service}.ts` (facade; in-memory Maps or MySQL via `repository.ts` + `db/internal-schema.sql`); Phase 9 rules/access/email live in `service-request-rules.ts`, `track-access.ts`, `service-request-notify.ts` (template `src/emails/service-request-update.tsx`)
-- ERP bridge: `src/lib/erpnext.ts` — DECOMMISSIONED Phase 5 (file removed); live flows use the internal service.
 - Email: `src/lib/mailer.ts`, `src/emails/*`
 - Admin design: `src/components/admin/*` (shell, avatar, search, pagination, tables); design guidelines: `AI/admin-portal-design.md`; public header/footer hide on admin via `isAdminPath` (`src/lib/admin-routes.ts`).
 - i18n: `src/i18n.ts`, `messages/en.json`, `messages/ar.json`
 
 ## Current Objective
-- Replace ERPNext integration with an internal dashboard and management system with protected routes.
+- Run all operations in the internal dashboard and management system (ERPNext fully removed 2026-12-14).
 - Build phase-by-phase.
 - Phases 1–5: DONE (domain model, protected auth, admin UI, website workflow integration, ERPNext decommission).
 - Phase 6: verification done (typecheck/build/route/API/browser checks); rollout in progress (prod env vars via cPanel pending).
@@ -67,11 +65,10 @@ Fortiva is a localized (English/Arabic) website for Fortiva Conveniencer Documen
 - Booking → internal Customer + Service Request → tracking reference `ISS-…` (Phase 4 done; internal service `src/lib/internal/service.ts`).
 - Contact → internal Lead (Phase 4 done; source `website`).
 - Track → internal lookup by reference (Phase 4 done; regex `ISS-…`); comments/actions unlock with the phone's last 4 digits (Phase 9, in-memory 10 attempts / 10 min).
-- Legacy ERPNext bridge: `src/lib/erpnext.ts` — removed in Phase 5 (live flows use the internal service).
 
 ## Conventions / Gotchas
 - One zod schema per server action, export inferred type.
-- (Legacy) ERP bridge before email — bridge removed Phase 5; email sends remain best-effort.
+- Save to the database first, email second; email sends are best-effort.
 - Brand constants only from `src/lib/site.ts`.
 - Legacy forms preserved, do not touch unless explicitly approved.
 - SMTP host: `smtp.hostinger.com:465`.

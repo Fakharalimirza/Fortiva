@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
+import { requirePermissionForAction } from '@/lib/internal/auth';
 import { isValidNormalizedPhone, normalizePhone } from '@/lib/normalize';
 import { documentLimits } from '@/lib/internal/documents';
 import {

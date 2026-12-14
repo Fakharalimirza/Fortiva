@@ -8,6 +8,8 @@ export default function HeroParticles() {
     const canvas = ref.current;
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Both heroes are in the DOM; the one hidden by CSS at this breakpoint has no size — don't animate it.
+    if (canvas.offsetWidth === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const isTouch =
@@ -66,14 +68,14 @@ export default function HeroParticles() {
       const dark = isDark();
       // lines – stronger + darker in light mode for visibility over bright hero
       const maxA = dark ? 0.18 : 0.32;
-      const lineLight = dark ? 45 : 28;
+      const lineLight = dark ? 68 : 42;
       for (let i = 0; i < count; i++) {
         for (let j = i + 1; j < count; j++) {
           const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
           const d = Math.hypot(dx, dy);
           if (d < 180) {
             const a = (1 - d / 180) * maxA;
-            ctx.strokeStyle = `hsla(160 84% ${lineLight}% / ${a})`;
+            ctx.strokeStyle = `hsla(38 62% ${lineLight}% / ${a})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(pts[i].x, pts[i].y);
@@ -89,26 +91,37 @@ export default function HeroParticles() {
         if (p.y < 0 || p.y > h) p.vy *= -1;
         const md = Math.hypot(p.x - m.x, p.y - m.y);
         if (md < 160) { p.x += (m.x - p.x) * 0.01; p.y += (m.y - p.y) * 0.01; }
-        const dotL = document.documentElement.classList.contains("dark") ? 45 : 30;
-        ctx.fillStyle = `hsla(160 84% ${dotL}% / 0.95)`;
-        ctx.shadowColor = `hsl(160 84% ${dotL}%)`;
+        const dotL = document.documentElement.classList.contains("dark") ? 72 : 42;
+        ctx.fillStyle = `hsla(38 62% ${dotL}% / 0.95)`;
+        ctx.shadowColor = `hsl(38 62% ${dotL}%)`;
         ctx.shadowBlur = document.documentElement.classList.contains("dark") ? (isTouch ? 4 : 8) : 0;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
       }
-      raf = requestAnimationFrame(draw);
+      raf = onScreen && !document.hidden ? requestAnimationFrame(draw) : 0;
     };
-    // pause when tab hidden to save mobile battery
-    const onVis = () => {
-      if (document.hidden) cancelAnimationFrame(raf);
-      else raf = requestAnimationFrame(draw);
+    // Only animate while the hero is on screen and the tab is visible (saves CPU + battery).
+    let onScreen = true;
+    const resume = () => {
+      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(draw);
     };
-    document.addEventListener("visibilitychange", onVis);
-    draw();
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      resume();
+    });
+    io.observe(canvas);
+    document.addEventListener("visibilitychange", resume);
+    // Start after the page has finished its critical work, so particles never compete with first paint.
+    // Safari has no requestIdleCallback: fall back to a short timeout.
+    const hasRic = typeof window.requestIdleCallback === "function";
+    const startId = hasRic ? window.requestIdleCallback(resume, { timeout: 2000 }) : window.setTimeout(resume, 1200);
     return () => {
+      if (hasRic) window.cancelIdleCallback(startId);
+      else clearTimeout(startId);
+      io.disconnect();
       cancelAnimationFrame(raf);
       clearInterval(pulse);
-      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("touchmove", onTouch);

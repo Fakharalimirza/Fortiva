@@ -24,6 +24,7 @@ import {
   type BillingActionState,
 } from '@/app/[locale]/admin/(panel)/billing/actions';
 import { BILLING_IDLE } from './admin-billing-shared';
+import { billingMessageKey } from './admin-utils';
 
 type BillingServerAction = (
   prev: BillingActionState,
@@ -59,7 +60,7 @@ function ActionMessage({ state }: { state: BillingActionState }) {
       </p>
     );
   if (state.status === 'error') {
-    const key = `messages.${state.reason}`;
+    const key = billingMessageKey(state.reason);
     return <p className="text-sm text-destructive">{t.has(key) ? t(key as 'messages.created') : t('messages.failed')}</p>;
   }
   return null;
@@ -226,7 +227,7 @@ export function VoidInvoiceForm({ id, version }: { id: string; version: number }
 export function SendReminderButton({
   kind,
   id,
-  size = 'sm',
+  size: _size = 'sm',
 }: {
   kind: 'quotation' | 'invoice';
   id: string;

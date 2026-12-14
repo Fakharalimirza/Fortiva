@@ -20,9 +20,5 @@ SetEnv SMTP_PASS your-mailbox-password
 SetEnv EMAIL_FROM_ADDRESS Fortiva Website <website-form@fortivaservice.com>
 SetEnv ADMIN_EMAIL_BOOKING info@fortivaservice.com
 SetEnv ADMIN_EMAIL_CONTACT info@fortivaservice.com
-SetEnv ERPNEXT_URL your-erpnext-url
-SetEnv ERPNEXT_API_KEY your-integration-user-api-key
-SetEnv ERPNEXT_API_SECRET your-integration-user-api-secret
-SetEnv ERPNEXT_COMPANY Fortiva Documents Clearing Services EST.
 </IfModule>
 # DO NOT REMOVE OR MODIFY. CLOUDLINUX ENV VARS CONFIGURATION END

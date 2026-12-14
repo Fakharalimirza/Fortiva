@@ -1,8 +1,12 @@
-import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
-// This page has been moved to /privacy-policy.
-// This file can be deleted.
-export default function OldTermsAndConditionsPage() {
-  notFound();
-  return null;
+// Terms were merged into the combined "Terms & Conditions & Privacy Policy"
+// page. Keep this route so old links and bookmarks land there (308) instead of 404.
+export default async function OldTermsAndConditionsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  permanentRedirect(`/${locale === 'ar' ? 'ar' : 'en'}/privacy-policy`);
 }

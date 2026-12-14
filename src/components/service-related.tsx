@@ -27,7 +27,7 @@ export default async function ServiceRelated({
             className="flex flex-col text-center glow-border bg-white dark:bg-card shadow-sm overflow-hidden"
           >
             <CardHeader className="pb-2">
-              <div className="mx-auto bg-primary/15 text-emerald-900 dark:bg-primary/10 dark:text-primary border border-primary/20 rounded-full p-3 w-fit mb-3">
+              <div className="mx-auto bg-primary/15 text-primary dark:bg-primary/10 dark:text-primary border border-primary/20 rounded-full p-3 w-fit mb-3">
                 <s.icon className="w-7 h-7" />
               </div>
               <CardTitle className="font-headline text-lg">{tServices(s.titleKey)}</CardTitle>

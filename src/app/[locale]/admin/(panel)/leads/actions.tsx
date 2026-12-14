@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireAdmin, requirePermissionForAction } from '@/lib/internal/auth';
+import { requirePermissionForAction } from '@/lib/internal/auth';
 import { addLeadNote, askCustomerFromLead, updateLeadRecord } from '@/lib/internal/service';
 import { requestReview } from '@/lib/internal/review-service';
 

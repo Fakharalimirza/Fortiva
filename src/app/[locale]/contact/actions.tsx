@@ -2,6 +2,7 @@
 'use server';
 
 import { z } from 'zod';
+import { after } from 'next/server';
 import { render } from '@react-email/render';
 import AdminContactNoticeEmail from '@/emails/admin-contact-notice';
 import { resolveTransporter, resolveFromAddress, resolveAdminRecipients } from '@/lib/mailer';
@@ -27,10 +28,12 @@ export async function submitContactForm(data: ContactFormValues) {
     return { success: false, error: 'Invalid data provided.' };
   }
 
-  // Internal management system first: a Contact message becomes a Website Lead
-  // so nothing is ever lost to a dead mailbox. Email below is best-effort.
+  // Internal management system first: a Contact message becomes a Website Lead.
+  // If it cannot be recorded, tell the visitor instead of pretending success —
+  // otherwise the message would be lost whenever the mailbox is also down.
+  let leadRecorded = false;
   try {
-    await createLead({
+    const lead = await createLead({
       name: validatedData.data.name,
       email: validatedData.data.email,
       phone: validatedData.data.phone || undefined,
@@ -38,40 +41,36 @@ export async function submitContactForm(data: ContactFormValues) {
       message: validatedData.data.message,
       source: 'website',
     });
+    leadRecorded = Boolean(lead);
   } catch (internalError) {
-    console.error('Internal service failed (non-fatal):', internalError);
+    console.error('Lead creation failed:', internalError);
+  }
+  if (!leadRecorded) {
+    return { success: false, error: 'Could not record your message. Please try again or contact us.' };
   }
 
-  try {
-    const fromAddress = await resolveFromAddress();
-    const adminRecipients = await resolveAdminRecipients('CONTACT');
-    if (adminRecipients.length === 0) {
-      console.error('No admin recipient configured (Settings → Notifications or ADMIN_EMAIL_CONTACT, non-fatal).');
-      return { success: true };
-    }
-
-    const html = await render(
-      React.createElement(AdminContactNoticeEmail, { data: validatedData.data })
-    );
-
+  // Email is best-effort and runs after the response is sent.
+  const contact = validatedData.data;
+  after(async () => {
     try {
+      const fromAddress = await resolveFromAddress();
+      const adminRecipients = await resolveAdminRecipients('CONTACT');
+      if (adminRecipients.length === 0) {
+        console.error('No admin recipient configured (Settings → Notifications or ADMIN_EMAIL_CONTACT, non-fatal).');
+        return;
+      }
+      const html = await render(React.createElement(AdminContactNoticeEmail, { data: contact }));
       await (await resolveTransporter()).sendMail({
         from: fromAddress,
         to: adminRecipients,
-        subject: `New Contact Message: ${validatedData.data.subject}`,
-        replyTo: validatedData.data.email,
+        subject: `New Contact Message: ${contact.subject}`,
+        replyTo: contact.email,
         html,
       });
     } catch (emailError) {
       console.error('Contact notification email failed (non-fatal):', emailError);
     }
+  });
 
-    return { success: true };
-  } catch (error) {
-    console.error('Error in submitContactForm:', error);
-    if (error instanceof Error) {
-       return { success: false, error: error.message };
-    }
-    return { success: false, error: 'An unexpected error occurred on the server.' };
-  }
+  return { success: true };
 }

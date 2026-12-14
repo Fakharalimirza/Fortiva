@@ -351,7 +351,7 @@
       }
     },
     "leads": {
-      "subtitle": "Messages received through the website contact form.",
+      "subtitle": "Enquiries from the website booking and contact forms. Convert a lead to create the customer (and, for bookings, the service request).",
       "search": "Search by name, email or subject…",
       "name": "Name",
       "email": "Email",
@@ -1341,7 +1341,7 @@
       "submitButton": "Send Service Request",
       "submittingButton": "Sending...",
       "successTitle": "Request Sent!",
-      "successDescription": "Thank you! We will contact you within 4 working hours. Redirecting to homepage in 5 seconds.",
+      "successDescription": "Thank you! We will contact you within 4 working hours.",
       "referenceTitle": "Save your tracking reference",
       "referenceDesc": "Use this reference anytime to check where your transaction stands.",
       "copyButton": "Copy",
@@ -1372,7 +1372,17 @@
       "step3Title": "Step 3: Confirm & Submit",
       "nextButton": "Next",
       "backButton": "Back",
-      "consent": "I agree to be contacted by Fortiva about my enquiry by phone, email or WhatsApp."
+      "consent": "I agree to be contacted by Fortiva about my enquiry by phone, email or WhatsApp.",
+      "receivedTitle": "Request received",
+      "receivedDesc": "Thank you! Our team will review your request and contact you within 4 working hours. Once your transaction is opened you will receive a tracking reference to follow it online.",
+      "validation": {
+        "name": "Please enter your full name (at least 2 characters).",
+        "phone": "Please enter a valid phone number (at least 9 digits).",
+        "email": "Please enter a valid email address, or leave it empty.",
+        "service": "Please select a service.",
+        "message": "Please describe your request (at least 10 characters).",
+        "consent": "Please agree to be contacted so we can reply to you."
+      }
     }
   },
   "Footer": {

@@ -70,3 +70,12 @@ export function formatAdminDate(iso: string, locale: string): string {
     timeZone: 'Asia/Dubai',
   }).format(date);
 }
+
+/**
+ * Server actions return snake_case reason codes (`missing_seller_trn`), while the
+ * `AdminBilling.messages` translation keys are camelCase (`missingSellerTrn`).
+ * Without this mapping every multi-word reason fell back to "Something went wrong".
+ */
+export function billingMessageKey(reason: string): string {
+  return `messages.${reason.replace(/_([a-z])/g, (_m, c: string) => c.toUpperCase())}`;
+}

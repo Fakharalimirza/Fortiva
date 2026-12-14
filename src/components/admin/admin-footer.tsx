@@ -14,7 +14,7 @@ export function AdminFooter() {
   return (
     <footer className="border-t px-4 py-4 sm:px-6">
       <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>{t('copyright', { year: new Date().getFullYear(), name: settings.companyName })}</p>
+        <p>{t('copyright', { year: new Date().getFullYear(), name: settings.companyName.replace(/\.\s*$/, '') })}</p>
         <div className="flex flex-wrap items-center gap-3">
           <span>{t('internalOnly')}</span>
           <span aria-hidden>·</span>

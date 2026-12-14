@@ -174,12 +174,8 @@ export function AdminShell({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={settings.logoUrl} alt="" className="h-8 w-auto max-w-[110px] shrink-0 object-contain" />
           ) : (
-            <span
-              aria-hidden
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-base font-extrabold text-primary-foreground"
-            >
-              {(settings.shortName || 'F').trim().charAt(0).toUpperCase() || 'F'}
-            </span>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/brand/fortiva-app-icon.svg" alt="" aria-hidden className="h-8 w-8 shrink-0" />
           )}
           <Link
             href={adminBase}

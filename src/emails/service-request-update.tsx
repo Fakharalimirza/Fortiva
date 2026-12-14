@@ -56,7 +56,7 @@ export default function ServiceRequestUpdateEmail({
             <Section className="mt-4 text-center">
               <Text
                 className="text-2xl font-bold m-0"
-                style={{ color: '#047857', letterSpacing: '4px' }}
+                style={{ color: '#0F1F3D', letterSpacing: '4px' }}
               >
                 FORTIVA
               </Text>
@@ -107,7 +107,7 @@ export default function ServiceRequestUpdateEmail({
               <Button
                 href={trackUrl}
                 className="rounded-md py-3 px-5 text-sm font-semibold no-underline text-center"
-                style={{ backgroundColor: '#047857', color: '#ffffff' }}
+                style={{ backgroundColor: '#0F1F3D', color: '#F3E3C3' }}
               >
                 Track your request
               </Button>
